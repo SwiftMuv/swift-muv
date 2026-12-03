@@ -18,17 +18,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -40,6 +41,7 @@ export type Database = {
           id: string
           stars: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -74,7 +76,7 @@ export type Database = {
           floor_level: number
           has_elevator: boolean
           id: string
-          items: Json
+          items: NonNullable<Json>
           items_summary: Json | null
           move_size: Database["public"]["Enums"]["move_size"]
           move_type: Database["public"]["Enums"]["move_type"]
@@ -93,6 +95,7 @@ export type Database = {
             | Database["public"]["Enums"]["vehicle_category"]
             | null
         }
+        ComputedFields: never
         Insert: {
           base_price?: number
           cancellation_fee?: number
@@ -110,7 +113,7 @@ export type Database = {
           floor_level?: number
           has_elevator?: boolean
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           items_summary?: Json | null
           move_size: Database["public"]["Enums"]["move_size"]
           move_type?: Database["public"]["Enums"]["move_type"]
@@ -146,7 +149,7 @@ export type Database = {
           floor_level?: number
           has_elevator?: boolean
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           items_summary?: Json | null
           move_size?: Database["public"]["Enums"]["move_size"]
           move_type?: Database["public"]["Enums"]["move_type"]
@@ -183,6 +186,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           avatar_url?: string | null
@@ -224,6 +228,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -255,6 +260,7 @@ export type Database = {
           transit_number: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_holder_name: string
           account_last4: string
@@ -294,6 +300,7 @@ export type Database = {
           status: Database["public"]["Enums"]["driver_document_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_type: Database["public"]["Enums"]["driver_document_type"]
@@ -331,6 +338,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payout_status"]
           stripe_payout_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           completed_at?: string | null
@@ -392,6 +400,7 @@ export type Database = {
           vehicle_year: number | null
           verification_status: Database["public"]["Enums"]["driver_verification_status"]
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           avatar_url?: string | null
@@ -481,6 +490,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -513,6 +523,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -541,6 +552,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -565,6 +577,7 @@ export type Database = {
           job_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -608,6 +621,7 @@ export type Database = {
           tip_amount: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           completed_at?: string | null
@@ -665,6 +679,7 @@ export type Database = {
           updated_at: string
           weight_lbs: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -691,17 +706,18 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           read_at: string | null
           title: string
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           read_at?: string | null
           title: string
@@ -711,7 +727,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           read_at?: string | null
           title?: string
@@ -733,6 +749,7 @@ export type Database = {
           updated_at: string
           uses_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -769,6 +786,7 @@ export type Database = {
           rater_id: string
           stars: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -801,6 +819,7 @@ export type Database = {
           referrer_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           completed_at?: string | null
@@ -833,6 +852,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -856,6 +876,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -881,6 +902,7 @@ export type Database = {
           is_active: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -933,7 +955,10 @@ export type Database = {
         Args: { _booking_id: string; _driver_id: string; _km: number }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -950,7 +975,7 @@ export type Database = {
       }
       get_job_completion_code: { Args: { _job_id: string }; Returns: string }
       get_profiles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           created_at: string
