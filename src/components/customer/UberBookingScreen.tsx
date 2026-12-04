@@ -1,3 +1,5 @@
+import { VEHICLE_TILES, priceForTile, fleetForTile, type VehicleTile } from "@/lib/bookingTiles";
+import { consumeQuotePrefill, tileNameForTier } from "@/lib/quotePrefill";
 /// <reference types="google.maps" />
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -47,11 +49,6 @@ import { usePricingVersion } from "@/lib/pricingConfig";
 import { decodePolyline } from "@/lib/mapCore";
 import { getCurrentPositionSafe } from "@/lib/locationPermission";
 import { currentPickupValue } from "@/lib/currentPickup";
-import SuvImg from "@/assets/vehicles/suv.png";
-import CargoVanImg from "@/assets/vehicles/cargo-van.png";
-import PickupImg from "@/assets/vehicles/pickup.png";
-import BoxTruckImg from "@/assets/vehicles/box-truck.png";
-import MovingTruckImg from "@/assets/vehicles/moving-truck.png";
 
 interface DistanceResult {
   km: number;
@@ -66,51 +63,12 @@ interface DistanceResult {
   fallback?: boolean;
 }
 
-interface VehicleTile {
-  name: string;
-  capacity: string;
-  eta: string;
-  image: string;
-  isSuv?: boolean;
-  /** Matching entry in VEHICLE_FLEET (used for pricing). */
-  fleetName?: string;
-}
-
-const VEHICLE_TILES: VehicleTile[] = [
-  { name: "SUV", capacity: "Bags · flat items", eta: "3 min away", image: SuvImg, isSuv: true },
-  { name: "Pickup", capacity: "Studio · 3,000 lb", eta: "6 min away", image: PickupImg, fleetName: "12ft Cube Van" },
-  { name: "Van", capacity: "1–2 rooms · 2,000 lb", eta: "5 min away", image: CargoVanImg, fleetName: "Cargo Van" },
-  { name: "16ft Truck", capacity: "1 bedroom · 4,500 lb", eta: "8 min away", image: BoxTruckImg, fleetName: "16ft Truck" },
-  { name: "26ft Truck", capacity: "3+ bedrooms · 10,000 lb", eta: "12 min away", image: MovingTruckImg, fleetName: "26ft Truck" },
-];
-
-
 const moveSizeFromVehicleName = (name: string): "small" | "medium" | "large" | "xlarge" => {
   if (name.startsWith("Cargo")) return "small";
   if (name.startsWith("12ft") || name.startsWith("Pickup")) return "medium";
   if (name.startsWith("16ft")) return "large";
   return "xlarge";
 };
-
-const fleetForTile = (tile: VehicleTile) =>
-  VEHICLE_FLEET.find((v) => v.name === tile.fleetName);
-
-const priceForTile = (tile: VehicleTile, distanceKm: number, moveType: MoveType): number => {
-  if (tile.isSuv) {
-    const q = calculateMovePrice({ items: [], moveType, distanceKm, vehicleSelection: "suv" });
-    return q.finalPrice;
-  }
-  const vehicle = fleetForTile(tile);
-  if (!vehicle) return 0;
-  const q = calculateMovePrice({
-    items: [{ id: -1, item_name: vehicle.name, cubic_feet: vehicle.maxVolumeCuFt * 0.7, weight_lbs: vehicle.maxWeightLbs * 0.7, quantity: 1 }],
-    moveType,
-    distanceKm,
-    vehicleSelection: "auto",
-  });
-  return q.finalPrice;
-};
-
 
 interface Props {
   onBooked?: () => void;
@@ -244,6 +202,16 @@ const UberBookingScreen = ({ onBooked, onClose }: Props) => {
       setLocating(false);
     }
   };
+
+  // Prefill from the website's quick-quote card (once per handoff).
+  useEffect(() => {
+    const q = consumeQuotePrefill();
+    if (!q) return;
+    const tile = VEHICLE_TILES.find((t) => t.name === tileNameForTier(q.tier));
+    if (tile) setSelectedTile(tile);
+    if (q.pickup.trim()) { pickupEditedRef.current = true; setPickup(q.pickup); setPickupPicked(true); }
+    if (q.dropoff.trim()) { setDropoff(q.dropoff); setDropoffPicked(true); }
+  }, []);
 
   useEffect(() => {
     void detectCurrentLocation();

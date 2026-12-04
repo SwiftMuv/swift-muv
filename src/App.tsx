@@ -26,7 +26,9 @@ import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import AccountDeletion from "./pages/AccountDeletion.tsx";
 import { Capacitor } from "@capacitor/core";
-import SiteLayout from "@/components/site/SiteLayout";
+import PublicLayout from "@/components/site/PublicLayout";
+import Business from "./pages/site/Business.tsx";
+import Faq from "./pages/site/Faq.tsx";
 import Home from "./pages/site/Home.tsx";
 import HowItWorks from "./pages/site/HowItWorks.tsx";
 import Drivers from "./pages/site/Drivers.tsx";
@@ -52,11 +54,13 @@ const App = () => (
             {isNativeApp ? (
               <Route path="/" element={<EntryRedirect />} />
             ) : (
-              <Route element={<SiteLayout />}>
+              <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/drivers" element={<Drivers />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/business" element={<Business />} />
+                <Route path="/faq" element={<Faq />} />
               </Route>
             )}
             <Route path="/about" element={<About />} />

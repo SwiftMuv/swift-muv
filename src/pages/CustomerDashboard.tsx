@@ -1,3 +1,4 @@
+import { hasQuotePrefill } from "@/lib/quotePrefill";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RotateCw, X, AlertTriangle, List, Maximize2 } from "lucide-react";
@@ -52,7 +53,7 @@ const CustomerDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<string>("home");
+  const [activeTab, setActiveTab] = useState<string>(() => (hasQuotePrefill() ? "bookings" : "home"));
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [cancelDialog, setCancelDialog] = useState<{ open: boolean; booking: Booking | null }>({ open: false, booking: null });
   const [rating, setRating] = useState<{ jobId: string; driverId: string } | null>(null);

@@ -1,110 +1,167 @@
-import { Link } from "react-router-dom";
-import { MapPin, Truck, Navigation, ShieldCheck, Clock, CreditCard, Star, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ShieldCheck, BadgeDollarSign, Navigation, MapPin, UserCheck, ArrowRight, Truck, Wallet } from "lucide-react";
 import hero from "@/assets/home-hero-wallpaper.jpg";
-import { VEHICLE_IMAGES } from "@/lib/vehicleImages";
+import { useI18n } from "@/contexts/I18nContext";
+import { useSiteCopy } from "@/lib/siteCopy";
+import { QUOTE_TIERS, saveQuotePrefill, tileNameForTier, type QuoteTier } from "@/lib/quotePrefill";
+import { VEHICLE_TILES, fleetForTile, priceForTile } from "@/lib/bookingTiles";
+import { SUV_VEHICLE } from "@/lib/movingEngine";
+import PlayBadge from "@/components/site/PlayBadge";
 
-const vehicles = [
-  { code: "pickup_truck", name: "Pickup truck", use: "A few boxes or one big item" },
-  { code: "cargo_van", name: "Cargo van", use: "Studio or small apartment" },
-  { code: "box_truck", name: "Box truck", use: "One to two bedroom home" },
-  { code: "moving_truck_16", name: "Moving truck", use: "Full house moves" },
-];
+const useTierInfo = () => {
+  const c = useSiteCopy();
+  const uses: Record<QuoteTier, string> = { suv: c.suvUse, pickup: c.pickupUse, van: c.vanUse, box: c.boxUse };
+  return QUOTE_TIERS.map((tier) => {
+    const tile = VEHICLE_TILES.find((t) => t.name === tileNameForTier(tier.id))!;
+    const spec = tile.isSuv ? SUV_VEHICLE : fleetForTile(tile);
+    return { ...tier, image: tile.image, use: uses[tier.id], from: priceForTile(tile, 1, "local"),
+      cuft: spec?.maxVolumeCuFt ?? 0, lbs: spec?.maxWeightLbs ?? 0 };
+  });
+};
 
-const steps = [
-  { icon: MapPin, title: "Enter your addresses", text: "Pickup fills in from your location. Add the drop-off and see the route instantly." },
-  { icon: Truck, title: "Pick a vehicle", text: "Choose the right size for your load and get an upfront price before you pay." },
-  { icon: Navigation, title: "Track it live", text: "Follow your driver on the map, with a countdown to pickup and arrival alerts." },
-];
+const Home = () => {
+  const c = useSiteCopy();
+  const { formatCurrency } = useI18n();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const tiers = useTierInfo();
+  const [pickup, setPickup] = useState("");
+  const [dropoff, setDropoff] = useState("");
+  const [tier, setTier] = useState<QuoteTier>("van");
 
-const perks = [
-  { icon: ShieldCheck, title: "Verified drivers", text: "Every driver and vehicle is reviewed before they can accept jobs." },
-  { icon: CreditCard, title: "Upfront pricing", text: "The price you see is the price you pay. No surprises at the door." },
-  { icon: Clock, title: "On your schedule", text: "Move now or book ahead for the day and time that suits you." },
-  { icon: Star, title: "Rated every trip", text: "Two-way ratings keep quality high on every single move." },
-];
+  useEffect(() => {
+    if (!location.hash) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [location.hash]);
 
-const Home = () => (
-  <>
-    <section className="relative overflow-hidden">
-      <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/30" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 lg:grid-cols-2 lg:py-32">
-        <div className="space-y-7">
-          <span className="inline-flex rounded-full border border-border bg-card/60 px-4 py-1.5 text-xs font-medium text-primary-glow">Moving made simple, across Canada</span>
-          <h1 className="font-display text-5xl font-bold leading-[1.05] tracking-tight lg:text-6xl">Your move, <span className="text-primary-glow">on the road</span> in minutes.</h1>
-          <p className="max-w-lg text-lg text-muted-foreground">Book a truck and a verified driver, see your price upfront, and watch every kilometre live from pickup to drop-off.</p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg"><Link to="/login">Get a price <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
-            <Button asChild size="lg" variant="outline"><Link to="/drivers">Become a driver</Link></Button>
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    saveQuotePrefill({ pickup: pickup.trim(), dropoff: dropoff.trim(), tier });
+    navigate("/book");
+  };
+
+  const selectTier = (id: QuoteTier) => {
+    setTier(id);
+    document.getElementById("quote")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const field = "h-12 w-full rounded-xl border border-white/10 bg-brand-navy px-4 text-[15px] text-white placeholder:text-slate-500 focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30";
+  const badges = [
+    { icon: ShieldCheck, label: c.badgeInsured },
+    { icon: BadgeDollarSign, label: c.badgeUpfront },
+    { icon: Navigation, label: c.badgeGps },
+  ];
+  const steps = [
+    { icon: MapPin, title: c.step1, text: c.step1d },
+    { icon: UserCheck, title: c.step2, text: c.step2d },
+    { icon: Navigation, title: c.step3, text: c.step3d },
+  ];
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/95 to-brand-navy/60" />
+        <div className="relative mx-auto grid max-w-[1320px] items-center gap-14 px-6 py-20 lg:grid-cols-[1.15fr_1fr] lg:px-10 lg:py-28">
+          <div className="space-y-8">
+            <h1 className="font-display text-5xl font-bold leading-[1.05] tracking-tight xl:text-[64px]">{c.heroTitle}</h1>
+            <p className="max-w-xl text-lg leading-relaxed text-slate-300 xl:text-xl">{c.heroSub}</p>
+            <ul className="flex flex-wrap gap-3">
+              {badges.map((b) => (
+                <li key={b.label} className="flex items-center gap-2 rounded-full border border-white/10 bg-brand-navy-2 px-4 py-2 text-sm font-medium">
+                  <b.icon className="h-4 w-4 text-brand-orange" />{b.label}
+                </li>
+              ))}
+            </ul>
+            <PlayBadge />
+          </div>
+
+          <form id="quote" onSubmit={submit} className="scroll-mt-28 rounded-3xl border border-white/10 bg-brand-navy-2/95 p-8 shadow-2xl shadow-black/40">
+            <h2 className="font-display text-2xl font-semibold">{c.quoteTitle}</h2>
+            <div className="mt-6 space-y-4">
+              <label className="block space-y-1.5"><span className="text-sm text-slate-400">{c.quotePickup}</span>
+                <input className={field} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="123 King St W, Toronto" maxLength={300} /></label>
+              <label className="block space-y-1.5"><span className="text-sm text-slate-400">{c.quoteDropoff}</span>
+                <input className={field} value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder="456 Queen St E, Toronto" maxLength={300} /></label>
+              <fieldset>
+                <legend className="mb-1.5 text-sm text-slate-400">{c.quoteVehicle}</legend>
+                <div className="grid grid-cols-4 gap-2">
+                  {tiers.map((t) => (
+                    <button type="button" key={t.id} onClick={() => setTier(t.id)} aria-pressed={tier === t.id}
+                      className={`rounded-xl border px-2 py-3 text-center text-xs font-semibold transition ${tier === t.id ? "border-brand-orange bg-brand-orange/10 text-white" : "border-white/10 text-slate-300 hover:border-white/30"}`}>
+                      <img src={t.image} alt="" className="mx-auto mb-1.5 h-8 object-contain" />{t.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <button type="submit" className="mt-6 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-brand-orange py-3.5 text-base font-semibold text-white shadow-lg shadow-brand-orange/30 transition hover:brightness-110">
+              {c.quoteSee}<ArrowRight className="h-5 w-5" />
+            </button>
+            <p className="mt-3 text-center text-xs text-slate-500">{c.quoteNote}</p>
+          </form>
+        </div>
+      </section>
+
+      {/* Fleet */}
+      <section id="fleet" className="scroll-mt-20 bg-brand-navy-2/40 py-24">
+        <div className="mx-auto max-w-[1320px] px-6 lg:px-10">
+          <h2 className="font-display text-4xl font-bold">{c.fleetTitle}</h2>
+          <p className="mt-3 max-w-2xl text-lg text-slate-400">{c.fleetSub}</p>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {tiers.map((t) => (
+              <article key={t.id} className="flex flex-col rounded-3xl border border-white/10 bg-brand-navy p-7 transition hover:-translate-y-1 hover:border-brand-orange/50">
+                <img src={t.image} alt={t.label} className="mx-auto h-28 object-contain" />
+                <h3 className="mt-6 font-display text-xl font-semibold">{t.label}</h3>
+                <p className="mt-1 text-sm text-slate-400"><span className="text-slate-300">{c.idealFor}:</span> {t.use}</p>
+                <dl className="mt-5 space-y-1 border-t border-white/10 pt-5 text-sm">
+                  <div className="flex justify-between"><dt className="text-slate-400">{c.capacity}</dt><dd>{t.cuft} ft³ · {t.lbs.toLocaleString()} lb</dd></div>
+                </dl>
+                <p className="mt-5 text-sm text-slate-400">{c.from} <span className="font-display text-3xl font-bold text-white">{formatCurrency(t.from, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span></p>
+                <button onClick={() => selectTier(t.id)} className="mt-6 rounded-xl border border-brand-orange/60 py-2.5 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange hover:text-white">{c.select}</button>
+              </article>
+            ))}
           </div>
         </div>
-        <div className="hidden lg:block">
-          <div className="rounded-3xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">
-            <p className="mb-4 font-display text-lg font-semibold">Where are you moving?</p>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm text-muted-foreground"><span className="h-2.5 w-2.5 rounded-full bg-primary-glow" />Pickup address</div>
-              <div className="flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm text-muted-foreground"><span className="h-2.5 w-2.5 rounded-sm bg-primary" />Drop-off address</div>
-            </div>
-            <Button asChild className="mt-5 w-full" size="lg"><Link to="/login">See vehicles and prices</Link></Button>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section className="mx-auto max-w-7xl px-6 py-20">
-      <h2 className="font-display text-3xl font-bold lg:text-4xl">Three steps to moved</h2>
-      <div className="mt-10 grid gap-6 md:grid-cols-3">
-        {steps.map((s, i) => (
-          <div key={s.title} className="rounded-2xl border border-border bg-card p-7">
-            <div className="mb-5 flex items-center justify-between">
-              <s.icon className="h-7 w-7 text-primary-glow" />
-              <span className="font-display text-4xl font-bold text-muted-foreground/30">0{i + 1}</span>
-            </div>
-            <h3 className="font-display text-xl font-semibold">{s.title}</h3>
-            <p className="mt-2 text-muted-foreground">{s.text}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section className="bg-card/40 py-20">
-      <div className="mx-auto max-w-7xl px-6">
-        <h2 className="font-display text-3xl font-bold lg:text-4xl">The right vehicle for every load</h2>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {vehicles.map((v) => (
-            <div key={v.code} className="rounded-2xl border border-border bg-background p-6 transition-transform hover:-translate-y-1">
-              <img src={VEHICLE_IMAGES[v.code]} alt={v.name} className="mx-auto h-28 object-contain" />
-              <h3 className="mt-5 font-display text-lg font-semibold">{v.name}</h3>
-              <p className="text-sm text-muted-foreground">{v.use}</p>
-            </div>
+      {/* How it works */}
+      <section className="mx-auto max-w-[1320px] px-6 py-24 lg:px-10">
+        <h2 className="font-display text-4xl font-bold">{c.howTitle}</h2>
+        <ol className="mt-12 grid gap-8 lg:grid-cols-3">
+          {steps.map((s, i) => (
+            <li key={s.title} className="relative">
+              <div className="flex items-center gap-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-orange font-display text-2xl font-bold">{i + 1}</span>
+                {i < steps.length - 1 && <span className="hidden h-px flex-1 bg-gradient-to-r from-brand-orange/60 to-transparent lg:block" />}
+              </div>
+              <s.icon className="mt-6 h-6 w-6 text-brand-orange" />
+              <h3 className="mt-3 font-display text-xl font-semibold">{s.title}</h3>
+              <p className="mt-2 text-slate-400">{s.text}</p>
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
+        </ol>
+      </section>
 
-    <section className="mx-auto max-w-7xl px-6 py-20">
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {perks.map((p) => (
-          <div key={p.title}>
-            <p.icon className="h-6 w-6 text-primary-glow" />
-            <h3 className="mt-4 font-display text-lg font-semibold">{p.title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{p.text}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section className="mx-auto max-w-7xl px-6 pb-24">
-      <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-primary to-primary-glow p-10 text-primary-foreground lg:flex-row lg:items-center lg:p-14">
-        <div>
-          <h2 className="font-display text-3xl font-bold">Ready when you are.</h2>
-          <p className="mt-2 opacity-90">Book on the web, or take SwiftMuv with you on your phone.</p>
+      {/* Dual conversion */}
+      <section className="mx-auto grid max-w-[1320px] gap-6 px-6 pb-28 lg:grid-cols-2 lg:px-10">
+        <div className="rounded-3xl bg-brand-orange p-10 lg:p-12">
+          <Truck className="h-9 w-9" />
+          <h2 className="mt-6 font-display text-3xl font-bold">{c.custTitle}</h2>
+          <p className="mt-3 max-w-md text-white/90">{c.custText}</p>
+          <Link to="/#quote" className="mt-8 inline-flex rounded-xl bg-white px-6 py-3 font-semibold text-brand-navy hover:bg-white/90">{c.custCta}</Link>
         </div>
-        <Button asChild size="lg" variant="secondary"><Link to="/login">Book your move</Link></Button>
-      </div>
-    </section>
-  </>
-);
+        <div className="rounded-3xl border border-white/10 bg-brand-navy-2 p-10 lg:p-12">
+          <Wallet className="h-9 w-9 text-brand-orange" />
+          <h2 className="mt-6 font-display text-3xl font-bold">{c.drvTitle}</h2>
+          <p className="mt-3 max-w-md text-slate-300">{c.drvText}</p>
+          <Link to="/drivers" className="mt-8 inline-flex rounded-xl border border-white/30 px-6 py-3 font-semibold hover:bg-white/10">{c.drvCta}</Link>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default Home;
