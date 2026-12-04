@@ -209,10 +209,10 @@ const CustomerDashboard = () => {
   };
 
   return (
-    <div className={`min-h-screen pb-20 ${(activeTab === "bookings" && isNativeAndroid()) || tripOpen ? "bg-transparent" : "bg-background"}`}>
+    <div className={`min-h-screen pb-20 lg:pb-0 lg:pl-24 ${(activeTab === "bookings" && isNativeAndroid()) || tripOpen ? "bg-transparent" : "bg-background"}`}>
       <TermsAgreementModal role="customer" />
       {!tripOpen && activeTab !== "bookings" && <header className="sticky top-0 z-40 bg-card/90 backdrop-blur-xl border-b">
-        <div className="mx-auto max-w-3xl px-4 py-3 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-3xl lg:max-w-6xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="w-11 h-11 overflow-visible shrink-0">
             <img src={logo} alt="SwiftMuv" className="w-full h-full object-contain" />
           </div>
@@ -226,7 +226,7 @@ const CustomerDashboard = () => {
         </div>
       </header>}
 
-      <main className={tripOpen ? "" : "mx-auto max-w-3xl px-4 pt-4"}>
+      <main className={tripOpen ? "" : "mx-auto max-w-3xl lg:max-w-6xl px-4 pt-4"}>
         {activeTab === "home" && <CustomerHomeScreen />}
 
         {activeTab === "bookings" && (

@@ -25,6 +25,14 @@ import Terms from "./pages/Terms.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import AccountDeletion from "./pages/AccountDeletion.tsx";
+import { Capacitor } from "@capacitor/core";
+import SiteLayout from "@/components/site/SiteLayout";
+import Home from "./pages/site/Home.tsx";
+import HowItWorks from "./pages/site/HowItWorks.tsx";
+import Drivers from "./pages/site/Drivers.tsx";
+import Contact from "./pages/site/Contact.tsx";
+
+const isNativeApp = Capacitor.isNativePlatform();
 
 const queryClient = new QueryClient();
 
@@ -41,7 +49,16 @@ const App = () => (
           <IdleLogout />
           <TripCompleteListener />
           <Routes>
-            <Route path="/" element={<EntryRedirect />} />
+            {isNativeApp ? (
+              <Route path="/" element={<EntryRedirect />} />
+            ) : (
+              <Route element={<SiteLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/how-it-works" element={<HowItWorks />} />
+                <Route path="/drivers" element={<Drivers />} />
+                <Route path="/contact" element={<Contact />} />
+              </Route>
+            )}
             <Route path="/about" element={<About />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/terms-of-service" element={<TermsOfService />} />

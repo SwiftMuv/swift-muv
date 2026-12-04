@@ -391,11 +391,11 @@ const DriverDashboard = () => {
 
 
   return (
-    <div className="min-h-screen bg-background flex flex-col dark">
+    <div className="min-h-screen bg-background flex flex-col dark lg:pl-24">
       <TermsAgreementModal role="driver" />
       <DriverHeader isOnline={isOnline} onToggleOnline={toggleOnline} rating={driverRating} driverName={driverName} />
 
-      <main className="flex-1 overflow-y-auto px-4 pb-24 pt-2 space-y-5">
+      <main className="flex-1 overflow-y-auto px-4 pb-24 pt-2 space-y-5 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-8 lg:pb-10">
         {activeTab === "home" && (
           <>
             <DriverStats

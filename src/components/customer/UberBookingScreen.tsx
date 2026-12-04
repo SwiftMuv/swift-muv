@@ -463,7 +463,7 @@ const UberBookingScreen = ({ onBooked, onClose }: Props) => {
   };
 
   return (
-    <div className={cn("fixed inset-x-0 top-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-30 font-sans text-white", nativeAndroid ? "bg-transparent" : "bg-black")}>
+    <div className={cn("fixed inset-x-0 top-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-30 font-sans text-white lg:left-24 lg:bottom-0", nativeAndroid ? "bg-transparent" : "bg-black")}>
       {/* Map — on native Android the map view consumes every touch inside its
           frame, so its frame must stop where the bottom sheet begins or the
           sheet can never scroll on a real phone. */}
@@ -529,7 +529,7 @@ const UberBookingScreen = ({ onBooked, onClose }: Props) => {
       {/* Bottom sheet */}
       <div
         ref={sheetRef}
-        className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[28px] bg-black shadow-[0_-16px_48px_rgba(0,0,0,0.7)] border-t border-neutral-800 will-change-transform"
+        className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[28px] bg-black shadow-[0_-16px_48px_rgba(0,0,0,0.7)] border-t border-neutral-800 will-change-transform lg:inset-x-auto lg:left-6 lg:top-6 lg:bottom-6 lg:w-[420px] lg:!h-auto lg:!transform-none lg:rounded-[28px] lg:border"
         style={{
           height: snapHeights[snap],
           transform: `translateY(${Math.max(0, dragOffset)}px)`,

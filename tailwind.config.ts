@@ -16,7 +16,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: { display: ["'Space Grotesk'", "sans-serif"] },
       colors: {
+        "primary-glow": "hsl(var(--primary-glow))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
