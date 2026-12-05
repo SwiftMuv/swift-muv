@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShieldCheck, BadgeDollarSign, Navigation, MapPin, UserCheck, ArrowRight, Truck, Wallet } from "lucide-react";
 import hero from "@/assets/home-hero-wallpaper.jpg";
+import customersPhoto from "@/assets/happy-moving-customers.jpg.asset.json";
+import driversPhoto from "@/assets/friendly-moving-drivers.jpg.asset.json";
 import { useI18n } from "@/contexts/I18nContext";
 import { useSiteCopy } from "@/lib/siteCopy";
 import { QUOTE_TIERS, saveQuotePrefill, tileNameForTier, type QuoteTier } from "@/lib/quotePrefill";
@@ -147,17 +149,23 @@ const Home = () => {
 
       {/* Dual conversion */}
       <section className="mx-auto grid max-w-[1320px] gap-6 px-6 pb-28 lg:grid-cols-2 lg:px-10">
-        <div className="rounded-3xl bg-brand-orange p-10 lg:p-12">
+        <div className="overflow-hidden rounded-3xl bg-brand-orange">
+          <img src={customersPhoto.url} alt="Happy customers holding a moving box outside their new home" loading="lazy" width={1536} height={1024} className="aspect-[3/2] w-full object-cover" />
+          <div className="p-10 lg:p-12">
           <Truck className="h-9 w-9" />
           <h2 className="mt-6 font-display text-3xl font-bold">{c.custTitle}</h2>
           <p className="mt-3 max-w-md text-white/90">{c.custText}</p>
           <Link to="/#quote" className="mt-8 inline-flex rounded-xl bg-white px-6 py-3 font-semibold text-brand-navy hover:bg-white/90">{c.custCta}</Link>
+          </div>
         </div>
-        <div className="rounded-3xl border border-white/10 bg-brand-navy-2 p-10 lg:p-12">
+        <div className="overflow-hidden rounded-3xl border border-border bg-brand-navy-2">
+          <img src={driversPhoto.url} alt="Smiling professional moving drivers beside their cargo van" loading="lazy" width={1536} height={1024} className="aspect-[3/2] w-full object-cover" />
+          <div className="p-10 lg:p-12">
           <Wallet className="h-9 w-9 text-brand-orange" />
           <h2 className="mt-6 font-display text-3xl font-bold">{c.drvTitle}</h2>
           <p className="mt-3 max-w-md text-slate-300">{c.drvText}</p>
           <Link to="/drivers" className="mt-8 inline-flex rounded-xl border border-white/30 px-6 py-3 font-semibold hover:bg-white/10">{c.drvCta}</Link>
+          </div>
         </div>
       </section>
     </>
