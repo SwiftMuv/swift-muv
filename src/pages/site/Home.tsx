@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShieldCheck, BadgeDollarSign, Navigation, MapPin, UserCheck, ArrowRight, Truck, Wallet } from "lucide-react";
-import hero from "@/assets/home-hero-wallpaper.jpg";
+import hero from "@/assets/moving-day-background.webp.asset.json";
+import planningPhoto from "@/assets/planning-a-move.webp.asset.json";
+import greetingPhoto from "@/assets/driver-greeting-customer.webp.asset.json";
+import deliveryPhoto from "@/assets/furniture-delivered-home.webp.asset.json";
 import customersPhoto from "@/assets/happy-moving-customers.jpg.asset.json";
 import driversPhoto from "@/assets/friendly-moving-drivers.jpg.asset.json";
 import { useI18n } from "@/contexts/I18nContext";
@@ -55,17 +58,17 @@ const Home = () => {
     { icon: Navigation, label: c.badgeGps },
   ];
   const steps = [
-    { icon: MapPin, title: c.step1, text: c.step1d },
-    { icon: UserCheck, title: c.step2, text: c.step2d },
-    { icon: Navigation, title: c.step3, text: c.step3d },
+    { icon: MapPin, title: c.step1, text: c.step1d, photo: planningPhoto, alt: "Customer planning a move from home" },
+    { icon: UserCheck, title: c.step2, text: c.step2d, photo: greetingPhoto, alt: "Friendly driver greeting a customer at pickup" },
+    { icon: Navigation, title: c.step3, text: c.step3d, photo: deliveryPhoto, alt: "Happy customers receiving furniture at their new home" },
   ];
 
   return (
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/95 to-brand-navy/60" />
+        <img src={hero.url} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-brand-navy/75" />
         <div className="relative mx-auto grid max-w-[1320px] items-center gap-14 px-6 py-20 lg:grid-cols-[1.15fr_1fr] lg:px-10 lg:py-28">
           <div className="space-y-8">
             <h1 className="font-display text-5xl font-bold leading-[1.05] tracking-tight xl:text-[64px]">{c.heroTitle}</h1>
@@ -135,6 +138,7 @@ const Home = () => {
         <ol className="mt-12 grid gap-8 lg:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s.title} className="relative">
+              <img src={s.photo.url} alt={s.alt} loading="lazy" width={1536} height={1024} className="mb-6 aspect-[3/2] w-full rounded-lg object-cover" />
               <div className="flex items-center gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-orange font-display text-2xl font-bold">{i + 1}</span>
                 {i < steps.length - 1 && <span className="hidden h-px flex-1 bg-gradient-to-r from-brand-orange/60 to-transparent lg:block" />}

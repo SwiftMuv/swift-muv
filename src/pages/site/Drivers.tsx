@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { Wallet, Clock, MapPin, BadgeCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import hero from "@/assets/customer-vehicle-3.jpg";
+import driverPortrait from "@/assets/independent-pickup-driver.webp.asset.json";
+import teamworkPhoto from "@/assets/drivers-loading-sofa.webp.asset.json";
+import readyPhoto from "@/assets/driver-ready-to-go.webp.asset.json";
 
 const perks = [
   { icon: Clock, title: "Drive when you want", text: "Go online and offline whenever it suits you." },
@@ -21,7 +23,7 @@ const Drivers = () => (
           <Button asChild size="lg" variant="outline"><Link to="/driver/login">Driver sign in</Link></Button>
         </div>
       </div>
-      <img src={hero} alt="SwiftMuv moving vehicle" className="h-[420px] w-full rounded-3xl object-cover" />
+      <img src={driverPortrait.url} alt="Smiling independent driver beside her pickup truck" width={1536} height={1024} className="aspect-[3/2] w-full rounded-lg object-cover" />
     </section>
     <section className="mx-auto grid max-w-7xl gap-6 px-6 pb-24 sm:grid-cols-2 lg:grid-cols-4">
       {perks.map((p) => (
@@ -31,6 +33,10 @@ const Drivers = () => (
           <p className="mt-1 text-sm text-muted-foreground">{p.text}</p>
         </div>
       ))}
+    </section>
+    <section className="mx-auto grid max-w-7xl gap-6 px-6 pb-24 sm:grid-cols-2">
+      <img src={teamworkPhoto.url} alt="Professional drivers carefully loading a sofa into a cargo van" loading="lazy" width={1536} height={1024} className="aspect-[3/2] w-full rounded-lg object-cover" />
+      <img src={readyPhoto.url} alt="Friendly driver ready for his next delivery in a parked van" loading="lazy" width={1536} height={1024} className="aspect-[3/2] w-full rounded-lg object-cover" />
     </section>
   </>
 );

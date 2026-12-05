@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
 import { Building2, Repeat, Receipt } from "lucide-react";
+import retailPhoto from "@/assets/furniture-store-delivery.webp.asset.json";
+import officePhoto from "@/assets/office-moving-team.webp.asset.json";
+import receiptPhoto from "@/assets/business-delivery-receipt.webp.asset.json";
 
 const items = [
-  { icon: Building2, title: "Retail & furniture delivery", text: "Same-day delivery of furniture and large items to your customers." },
-  { icon: Repeat, title: "Office moves", text: "Move desks, equipment and storage with the right size of vehicle." },
-  { icon: Receipt, title: "Clear receipts", text: "Every trip comes with an itemized receipt for your records." },
+  { icon: Building2, title: "Retail & furniture delivery", text: "Same-day delivery of furniture and large items to your customers.", photo: retailPhoto, alt: "Furniture store owner arranging a delivery with a driver" },
+  { icon: Repeat, title: "Office moves", text: "Move desks, equipment and storage with the right size of vehicle.", photo: officePhoto, alt: "Moving team delivering desks and equipment to an office" },
+  { icon: Receipt, title: "Clear receipts", text: "Every trip comes with an itemized receipt for your records.", photo: receiptPhoto, alt: "Satisfied business owner reviewing her delivery receipt" },
 ];
 
 const Business = () => (
@@ -13,10 +16,13 @@ const Business = () => (
     <p className="mt-4 max-w-2xl text-lg text-slate-400">Reliable moving and delivery capacity for stores, offices and property managers.</p>
     <div className="mt-12 grid gap-6 lg:grid-cols-3">
       {items.map((i) => (
-        <div key={i.title} className="rounded-3xl border border-white/10 bg-brand-navy-2 p-8">
+        <div key={i.title} className="overflow-hidden rounded-lg border border-border bg-brand-navy-2">
+          <img src={i.photo.url} alt={i.alt} loading="lazy" width={1536} height={1024} className="aspect-[3/2] w-full object-cover" />
+          <div className="p-8">
           <i.icon className="h-7 w-7 text-brand-orange" />
           <h2 className="mt-5 font-display text-xl font-semibold">{i.title}</h2>
           <p className="mt-2 text-slate-400">{i.text}</p>
+          </div>
         </div>
       ))}
     </div>

@@ -1,4 +1,8 @@
 # iOS for Xcode 14.2
+## Public website photos
+- [x] Add ten new photos across the homepage, driver and business pages, including a homepage background.
+- [x] Verify all photos load without horizontal overflow at desktop and phone sizes; only public website pages changed.
+
 - [x] Add the isolated hosted iPhone map; 17 compatibility/message checks passed and map-only/login isolation verified. Publish before legacy rebuild/sync; actual map rendering and iPhone gestures remain device checks.
 - [x] Correct phone booking sizing and current-location pickup; verified GPS fallback/manual edits at iPhone size and 11 regression checks (physical iPhone and Google map rendering remain unverified).
 - [x] Correct the legacy core runtime entry and verify the alias regression.
