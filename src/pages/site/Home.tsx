@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShieldCheck, BadgeDollarSign, Navigation, MapPin, UserCheck, ArrowRight, Truck, Wallet } from "lucide-react";
 import hero from "@/assets/moving-day-background.webp.asset.json";
@@ -13,6 +13,9 @@ import { QUOTE_TIERS, saveQuotePrefill, tileNameForTier, type QuoteTier } from "
 import { VEHICLE_TILES, fleetForTile, priceForTile } from "@/lib/bookingTiles";
 import { SUV_VEHICLE } from "@/lib/movingEngine";
 import PlayBadge from "@/components/site/PlayBadge";
+import { getCurrentPositionSafe } from "@/lib/locationPermission";
+import { currentPickupValue } from "@/lib/currentPickup";
+import { loadGoogleMaps } from "@/hooks/useGoogleMaps";
 
 const useTierInfo = () => {
   const c = useSiteCopy();
@@ -34,6 +37,30 @@ const Home = () => {
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
   const [tier, setTier] = useState<QuoteTier>("van");
+  const pickupEdited = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const fillCurrentPickup = async () => {
+      try {
+        const position = await getCurrentPositionSafe();
+        if (!active || !position || pickupEdited.current) return;
+        setPickup(currentPickupValue(position));
+        // Public visitors do not have an auth session: use the website's
+        // referrer-restricted Maps loader, not the signed-in address endpoint.
+        const maps = await loadGoogleMaps();
+        if (!active || pickupEdited.current) return;
+        const result = await new maps.maps.Geocoder().geocode({ location: position });
+        if (!active || pickupEdited.current) return;
+        setPickup(currentPickupValue(position, result.results[0]?.formatted_address));
+      } catch {
+        // Keep a valid GPS pickup if address lookup fails; manual entry also
+        // remains available when the visitor declines location permission.
+      }
+    };
+    void fillCurrentPickup();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!location.hash) return;
@@ -87,7 +114,7 @@ const Home = () => {
             <h2 className="font-display text-2xl font-semibold">{c.quoteTitle}</h2>
             <div className="mt-6 space-y-4">
               <label className="block space-y-1.5"><span className="text-sm text-slate-400">{c.quotePickup}</span>
-                <input className={field} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="123 King St W, Toronto" maxLength={300} /></label>
+                <input className={field} value={pickup} onChange={(e) => { pickupEdited.current = true; setPickup(e.target.value); }} placeholder="123 King St W, Toronto" maxLength={300} /></label>
               <label className="block space-y-1.5"><span className="text-sm text-slate-400">{c.quoteDropoff}</span>
                 <input className={field} value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder="456 Queen St E, Toronto" maxLength={300} /></label>
               <fieldset>
