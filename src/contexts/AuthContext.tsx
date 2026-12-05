@@ -121,7 +121,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       password,
       options: {
         data: { role, full_name: fullName, ...extra },
-        emailRedirectTo: authRedirectUrl("/"),
+        emailRedirectTo: authRedirectUrl("/index"),
       },
     });
     return { error: error ? new Error(error.message) : null };

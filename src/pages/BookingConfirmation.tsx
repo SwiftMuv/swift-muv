@@ -167,7 +167,7 @@ const BookingConfirmation = () => {
 
         {/* Close button */}
         <button
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/dashboard")}
           className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-card/90 shadow-md backdrop-blur-sm"
         >
           <X className="h-5 w-5 text-foreground" />
@@ -331,7 +331,7 @@ const BookingConfirmation = () => {
           {/* Cancel button */}
           <Button
             variant="outline"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
             className="h-12 w-full rounded-xl text-sm font-semibold"
           >
             {t("bk.confirmation.cancelBooking")}
