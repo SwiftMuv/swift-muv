@@ -37,9 +37,9 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 
 // Configuration
 const SITE_NAME = "swift-muv"
-const SENDER_DOMAIN = "notify.www.swiftmuv.com"
+const SENDER_DOMAIN = "notify.swiftmuv.com"
 const ROOT_DOMAIN = "www.swiftmuv.com"
-const FROM_DOMAIN = "notify.www.swiftmuv.com" // Domain shown in From address (may be root or sender subdomain)
+const FROM_DOMAIN = "notify.swiftmuv.com" // Domain shown in From address (may be root or sender subdomain)
 
 // Sample data for preview mode ONLY (not used in actual email sending).
 // URLs are baked in at scaffold time from the project's real data.
