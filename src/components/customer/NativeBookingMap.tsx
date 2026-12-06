@@ -27,6 +27,9 @@ const ANDROID_MAP_KEY =
 export const isNativeAndroid = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
 
+/** Android now uses the hosted online map (same as iPhone), so the native map stays off. */
+export const usesNativeAndroidMap = () => false;
+
 /** Native Android map rendered beneath the transparent Capacitor WebView. */
 export const NativeBookingMap = ({ pickup, dropoff, routePath, onReady, onError }: Props) => {
   const elementRef = useRef<HTMLElement | null>(null);

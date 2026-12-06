@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { GoogleMap } from "@capacitor/google-maps";
-import { isNativeAndroid } from "@/components/customer/NativeBookingMap";
+import { usesNativeAndroidMap as isNativeAndroid } from "@/components/customer/NativeBookingMap";
 import { Loader2, WifiOff } from "lucide-react";
 import DriverTrackingMap from "@/components/tracking/DriverTrackingMap";
 import { useLiveDriverLocation } from "@/hooks/useLiveDriverLocation";

@@ -9,7 +9,7 @@ export interface HostedMapState {
   fitMode: "always" | "smart";
   showLiveBadge: boolean;
 }
-export const usesHostedMap = (platform: string) => platform === "ios";
+export const usesHostedMap = (platform: string) => platform === "ios" || platform === "android";
 export const validMapPoint = (value: unknown): value is MapPoint => {
   if (!value || typeof value !== "object") return false;
   const point = value as MapPoint;
@@ -24,7 +24,7 @@ export function parseMapState(value: unknown): HostedMapState | null {
   const point = (p: MapPoint | null) => p ? { lat: p.lat, lng: p.lng } : null;
   return { pickup: point(state.pickup), dropoff: point(state.dropoff), driver: point(state.driver), routePath: state.routePath.map(p => ({ lat: p.lat, lng: p.lng })), fitMode: state.fitMode, showLiveBadge: state.showLiveBadge };
 }
-export const allowedMapParent = (origin: string) => ["capacitor://localhost", "ionic://localhost", "null"].includes(origin);
+export const allowedMapParent = (origin: string) => ["capacitor://localhost", "ionic://localhost", "https://localhost", "null"].includes(origin);
 export function acceptsMapMessage(event: { origin: string; source: unknown; data: unknown }, expectedWindow: unknown, channel: string, fromParent: boolean) {
   if (!expectedWindow || event.source !== expectedWindow || !channel) return false;
   if (fromParent ? !allowedMapParent(event.origin) : event.origin !== HOSTED_MAP_ORIGIN) return false;

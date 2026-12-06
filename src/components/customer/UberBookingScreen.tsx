@@ -26,7 +26,7 @@ import { format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/contexts/I18nContext";
-import { isNativeAndroid, NativeBookingMap } from "@/components/customer/NativeBookingMap";
+import { usesNativeAndroidMap as isNativeAndroid, NativeBookingMap } from "@/components/customer/NativeBookingMap";
 import { GoogleRouteMap } from "@/components/maps/GoogleRouteMap";
 import { PlacesAutocomplete } from "@/components/booking/PlacesAutocomplete";
 import StripeCheckoutModal from "@/components/booking/StripeCheckoutModal";

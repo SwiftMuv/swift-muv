@@ -4,7 +4,7 @@ const state = { pickup: { lat: 43.65, lng: -79.38 }, dropoff: null, driver: null
 describe("isolated iPhone map", () => {
   it("selects hosting only for iOS, preserving Android and web maps", () => {
     expect(usesHostedMap("ios")).toBe(true);
-    expect(usesHostedMap("android")).toBe(false);
+    expect(usesHostedMap("android")).toBe(true);
     expect(usesHostedMap("web")).toBe(false);
   });
   it("rejects invalid coordinates and oversized paths", () => {
