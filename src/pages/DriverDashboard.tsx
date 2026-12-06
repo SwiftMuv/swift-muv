@@ -90,11 +90,12 @@ const DriverDashboard = () => {
   const [verificationStatus, setVerificationStatus] = useState<string | null>(null);
   const [driverVehicle, setDriverVehicle] = useState<string | null>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const isApproved = profileLoaded && isVerified === true && verificationStatus === "approved";
 
-  // Stream GPS to driver_profiles while online so the 20km RLS filter works.
+  // Stream GPS only for approved, online drivers so the 20km RLS filter works.
   // Held off until the persisted online flag loads, so an offline driver who
   // reopens the app never streams location.
-  useDriverGeolocation(user?.id, profileLoaded && isOnline);
+  useDriverGeolocation(user?.id, isApproved && isOnline);
   const [stats, setStats] = useState({ today: 0, week: 0, completed: 0, pending: 0 });
   const [loading, setLoading] = useState(true);
   const [rejected, setRejected] = useState<string[]>([]);
@@ -124,6 +125,10 @@ const DriverDashboard = () => {
 
   const loadAvailable = useCallback(async () => {
     if (!profileLoaded) return;
+    if (!isApproved) {
+      setAvailable([]);
+      return;
+    }
     const { data, error } = await supabase
       .from("bookings")
       .select("id, pickup_address, dropoff_address, move_size, total_price, status, pickup_lat, pickup_lng, vehicle_category")
@@ -181,7 +186,7 @@ const DriverDashboard = () => {
     });
 
     setAvailable(jobs);
-  }, [user, driverVehicle, profileLoaded]);
+  }, [user, driverVehicle, profileLoaded, isApproved]);
   loadAvailableRef.current = loadAvailable;
 
 
@@ -277,7 +282,7 @@ const DriverDashboard = () => {
 
   // Queue the next matching request into the high-priority popup
   useEffect(() => {
-    if (!profileLoaded || !isOnline || isVerified !== true || activeJob) {
+    if (!isApproved || !isOnline || activeJob) {
       setIncoming(null);
       return;
     }
@@ -285,7 +290,7 @@ const DriverDashboard = () => {
       if (cur && available.some((j) => j.id === cur.id) && !rejected.includes(cur.id)) return cur;
       return available.find((j) => !rejected.includes(j.id)) ?? null;
     });
-  }, [available, rejected, isOnline, isVerified, activeJob, profileLoaded]);
+  }, [available, rejected, isOnline, isApproved, activeJob]);
 
   const handleRejectJob = (jobId: string) => {
     setRejected((r) => (r.includes(jobId) ? r : [...r, jobId]));
@@ -294,7 +299,7 @@ const DriverDashboard = () => {
 
 
   const handleAcceptJob = async (jobId: string) => {
-    if (!user) return;
+    if (!user || !isApproved) return;
     if (activeJob) {
       toast.error(t("driver.finishCurrent"));
       return;
@@ -413,7 +418,7 @@ const DriverDashboard = () => {
               </div>
             )}
 
-            {isOnline && isVerified === false && (
+            {isOnline && profileLoaded && !isApproved && (
               <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-center">
                 <p className="text-sm font-semibold text-amber-600 dark:text-amber-400">
                   {t("driver.pendingApprovalTitle") || "Account pending admin approval"}
@@ -426,7 +431,7 @@ const DriverDashboard = () => {
               </div>
             )}
 
-            {isOnline && isVerified === true && (
+            {isOnline && isApproved && (
               <DriverJobsTabs
                 loading={loading}
                 available={available}
