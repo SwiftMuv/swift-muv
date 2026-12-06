@@ -174,13 +174,17 @@ export type Database = {
         Row: {
           address: string | null
           avatar_url: string | null
+          city: string | null
+          country: string | null
           created_at: string
           credit_balance: number
           full_name: string | null
           id: string
           phone: string | null
+          postal_code: string | null
           preferred_currency: string
           preferred_language: string
+          province: string | null
           referral_code: string | null
           terms_accepted_at: string | null
           updated_at: string
@@ -190,13 +194,17 @@ export type Database = {
         Insert: {
           address?: string | null
           avatar_url?: string | null
+          city?: string | null
+          country?: string | null
           created_at?: string
           credit_balance?: number
           full_name?: string | null
           id?: string
           phone?: string | null
+          postal_code?: string | null
           preferred_currency?: string
           preferred_language?: string
+          province?: string | null
           referral_code?: string | null
           terms_accepted_at?: string | null
           updated_at?: string
@@ -205,13 +213,17 @@ export type Database = {
         Update: {
           address?: string | null
           avatar_url?: string | null
+          city?: string | null
+          country?: string | null
           created_at?: string
           credit_balance?: number
           full_name?: string | null
           id?: string
           phone?: string | null
+          postal_code?: string | null
           preferred_currency?: string
           preferred_language?: string
+          province?: string | null
           referral_code?: string | null
           terms_accepted_at?: string | null
           updated_at?: string
@@ -369,6 +381,8 @@ export type Database = {
           background_check_url: string | null
           cargo_capacity_lbs: number | null
           cargo_space_cuft: number | null
+          city: string | null
+          country: string | null
           created_at: string
           current_lat: number | null
           current_lng: number | null
@@ -382,9 +396,11 @@ export type Database = {
           license_plate: string | null
           location_updated_at: string | null
           phone: string | null
+          postal_code: string | null
           preferred_currency: string
           preferred_language: string
           profile_picture_url: string | null
+          province: string | null
           rating: number | null
           stripe_connect_id: string | null
           terms_accepted_at: string | null
@@ -408,6 +424,8 @@ export type Database = {
           background_check_url?: string | null
           cargo_capacity_lbs?: number | null
           cargo_space_cuft?: number | null
+          city?: string | null
+          country?: string | null
           created_at?: string
           current_lat?: number | null
           current_lng?: number | null
@@ -421,9 +439,11 @@ export type Database = {
           license_plate?: string | null
           location_updated_at?: string | null
           phone?: string | null
+          postal_code?: string | null
           preferred_currency?: string
           preferred_language?: string
           profile_picture_url?: string | null
+          province?: string | null
           rating?: number | null
           stripe_connect_id?: string | null
           terms_accepted_at?: string | null
@@ -446,6 +466,8 @@ export type Database = {
           background_check_url?: string | null
           cargo_capacity_lbs?: number | null
           cargo_space_cuft?: number | null
+          city?: string | null
+          country?: string | null
           created_at?: string
           current_lat?: number | null
           current_lng?: number | null
@@ -459,9 +481,11 @@ export type Database = {
           license_plate?: string | null
           location_updated_at?: string | null
           phone?: string | null
+          postal_code?: string | null
           preferred_currency?: string
           preferred_language?: string
           profile_picture_url?: string | null
+          province?: string | null
           rating?: number | null
           stripe_connect_id?: string | null
           terms_accepted_at?: string | null

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LocationFields, emptyLocation } from "@/components/LocationFields";
 import { toast } from "sonner";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import swiftmuvLogo from "@/assets/swiftmuv-logo.png";
@@ -22,6 +23,7 @@ const CustomerLogin = () => {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [location, setLocation] = useState(emptyLocation);
   const [referralCode, setReferralCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +53,7 @@ const CustomerLogin = () => {
     localStorage.setItem("keepSignedIn", keepSignedIn ? "true" : "false");
     try {
       if (isSignUp) {
-        const { error } = await signUp(email, password, "customer", fullName, { phone, address });
+        const { error } = await signUp(email, password, "customer", fullName, { phone, address, ...location });
         if (error) {
           toast.error(error.message);
         } else if (referralCode.trim()) {
@@ -110,6 +112,7 @@ const CustomerLogin = () => {
               <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("auth.currentAddressPlaceholder")} required />
             </div>
           )}
+          {isSignUp && <LocationFields values={location} onChange={setLocation} t={t} />}
           {isSignUp && (
             <div className="space-y-2">
               <Label htmlFor="referral">{t("referral.haveCode")}</Label>

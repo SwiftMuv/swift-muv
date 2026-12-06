@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LocationFields, emptyLocation } from "@/components/LocationFields";
 import { toast } from "sonner";
 import {
   Truck,
@@ -52,6 +53,7 @@ const DriverLogin = () => {
   const [dob, setDob] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [location, setLocation] = useState(emptyLocation);
   const [licensePlate, setLicensePlate] = useState("");
 
   // Files
@@ -179,7 +181,7 @@ const DriverLogin = () => {
     }
 
     // Sign up flow
-    if (!fullName || !dob || !phone || !address || !licensePlate) {
+    if (!fullName || !dob || !phone || !address || !location.city || !location.province || !location.country || !location.postal_code || !licensePlate) {
       toast.error(t("auth.driver.completeRequiredFields"));
       setLoading(false);
       return;
@@ -189,6 +191,7 @@ const DriverLogin = () => {
       date_of_birth: dob,
       phone,
       address,
+      ...location,
     });
     if (error) {
       toast.error(error.message);
@@ -281,6 +284,8 @@ const DriverLogin = () => {
                 <Label htmlFor="address" className="text-foreground">{t("auth.currentAddress")}</Label>
                 <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("auth.driver.currentAddressPlaceholder")} required />
               </div>
+
+              <LocationFields values={location} onChange={setLocation} t={t} />
 
               <div className="space-y-2">
                 <Label htmlFor="plate" className="text-foreground">{t("auth.driver.vehicleRegistration")}</Label>
