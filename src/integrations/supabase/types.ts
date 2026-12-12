@@ -388,11 +388,17 @@ export type Database = {
           current_lng: number | null
           date_of_birth: string | null
           driver_license_url: string | null
+          first_name: string | null
           full_name: string | null
           id: string
           is_online: boolean | null
           is_verified: boolean | null
           languages: string[] | null
+          last_name: string | null
+          license_country: string | null
+          license_expires_on: string | null
+          license_issued_on: string | null
+          license_number: string | null
           license_plate: string | null
           location_updated_at: string | null
           phone: string | null
@@ -413,6 +419,9 @@ export type Database = {
           vehicle_make: string | null
           vehicle_model: string | null
           vehicle_photo_url: string | null
+          vehicle_rear_photo_url: string | null
+          vehicle_side_photo_url: string | null
+          vehicle_size: string | null
           vehicle_year: number | null
           verification_status: Database["public"]["Enums"]["driver_verification_status"]
         }
@@ -431,11 +440,17 @@ export type Database = {
           current_lng?: number | null
           date_of_birth?: string | null
           driver_license_url?: string | null
+          first_name?: string | null
           full_name?: string | null
           id?: string
           is_online?: boolean | null
           is_verified?: boolean | null
           languages?: string[] | null
+          last_name?: string | null
+          license_country?: string | null
+          license_expires_on?: string | null
+          license_issued_on?: string | null
+          license_number?: string | null
           license_plate?: string | null
           location_updated_at?: string | null
           phone?: string | null
@@ -456,6 +471,9 @@ export type Database = {
           vehicle_make?: string | null
           vehicle_model?: string | null
           vehicle_photo_url?: string | null
+          vehicle_rear_photo_url?: string | null
+          vehicle_side_photo_url?: string | null
+          vehicle_size?: string | null
           vehicle_year?: number | null
           verification_status?: Database["public"]["Enums"]["driver_verification_status"]
         }
@@ -473,11 +491,17 @@ export type Database = {
           current_lng?: number | null
           date_of_birth?: string | null
           driver_license_url?: string | null
+          first_name?: string | null
           full_name?: string | null
           id?: string
           is_online?: boolean | null
           is_verified?: boolean | null
           languages?: string[] | null
+          last_name?: string | null
+          license_country?: string | null
+          license_expires_on?: string | null
+          license_issued_on?: string | null
+          license_number?: string | null
           license_plate?: string | null
           location_updated_at?: string | null
           phone?: string | null
@@ -498,6 +522,9 @@ export type Database = {
           vehicle_make?: string | null
           vehicle_model?: string | null
           vehicle_photo_url?: string | null
+          vehicle_rear_photo_url?: string | null
+          vehicle_side_photo_url?: string | null
+          vehicle_size?: string | null
           vehicle_year?: number | null
           verification_status?: Database["public"]["Enums"]["driver_verification_status"]
         }

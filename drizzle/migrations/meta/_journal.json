@@ -29,6 +29,13 @@
       "when": 1796600778728,
       "tag": "0003_pin_email_function_search_paths",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797101343121,
+      "tag": "0004_driver_registration_stages",
+      "breakpoints": true
     }
   ]
 }
