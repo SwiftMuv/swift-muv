@@ -28,7 +28,7 @@ const fillProfile = () => {
   type("auth.telephone", "5551234567"); type("auth.email", "a@b.co"); type("auth.password", "secret1");
 };
 
-describe("Driver registration happens in Profile, Car and License stages", () => {
+describe("Driver registration happens in Profile, Car, License and Insurance stages", () => {
   it("A new driver can't reach the Car stage until the profile is complete", async () => {
     openSignUp();
     type("auth.driver.firstName", "Alex");
@@ -37,7 +37,7 @@ describe("Driver registration happens in Profile, Car and License stages", () =>
     expect(screen.queryByLabelText("auth.driver.carType")).toBeNull();
   });
 
-  it("A new driver who completes all three stages creates an account with car and license details", async () => {
+  it("A new driver who completes all four stages creates an account with car and license details", async () => {
     openSignUp();
     fillProfile(); next();
     await screen.findByLabelText("auth.driver.carType");
@@ -51,6 +51,11 @@ describe("Driver registration happens in Profile, Car and License stages", () =>
     type("auth.driver.expiryDate", "2030-01-01"); type("auth.country", "Canada");
     for (const l of ["auth.driver.licenseFront", "auth.driver.licenseBack"])
       fireEvent.change(screen.getByLabelText(l), { target: { files: [img()] } });
+    next();
+    const ins = await screen.findByLabelText("auth.driver.insuranceDoc");
+    fireEvent.click(screen.getByRole("button", { name: /auth.customer.createAccountBtn/ }));
+    expect(signUp).not.toHaveBeenCalled();
+    fireEvent.change(ins, { target: { files: [img()] } });
     fireEvent.click(screen.getByRole("button", { name: /auth.customer.createAccountBtn/ }));
     await vi.waitFor(() => expect(signUp).toHaveBeenCalled());
     expect(signUp.mock.calls[0][3]).toBe("Alex Driver");

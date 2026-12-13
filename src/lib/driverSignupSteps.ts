@@ -5,14 +5,16 @@ export type DriverSignupValues = {
   carFront: boolean; carRear: boolean; carSide: boolean;
   licenseNumber: string; licenseIssued: string; licenseExpiry: string; licenseCountry: string;
   licenseFront: boolean; licenseBack: boolean;
+  insuranceDoc: boolean;
 };
 
-export const DRIVER_SIGNUP_STEPS = ["profile", "car", "license"] as const;
+export const DRIVER_SIGNUP_STEPS = ["profile", "car", "license", "insurance"] as const;
 
 const REQUIRED: Record<number, (keyof DriverSignupValues)[]> = {
   0: ["firstName", "lastName", "dob", "address", "city", "province", "country", "postal_code", "phone", "email", "password", "avatar"],
   1: ["vehicleCategory", "vehicleYear", "vehicleSize", "licensePlate", "carFront", "carRear", "carSide"],
   2: ["licenseNumber", "licenseIssued", "licenseExpiry", "licenseCountry", "licenseFront", "licenseBack"],
+  3: ["insuranceDoc"],
 };
 
 /** Returns the fields still missing (or invalid) for the given stage. */

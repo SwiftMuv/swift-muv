@@ -14,6 +14,7 @@ import {
 import { useI18n } from "@/contexts/I18nContext";
 import AdminPricingSettings from "@/components/admin/AdminPricingSettings";
 import AdminPromoCodes from "@/components/admin/AdminPromoCodes";
+import AdminDriverDocuments from "@/components/admin/AdminDriverDocuments";
 
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 
@@ -531,6 +532,7 @@ const AdminDashboard = () => {
                         <div className="text-xs text-muted-foreground">
                           {d.phone || "No phone"} · Applied {new Date(d.created_at).toLocaleDateString()}
                         </div>
+                        <AdminDriverDocuments driverId={d.user_id} />
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge variant="secondary">{d.verification_status}</Badge>

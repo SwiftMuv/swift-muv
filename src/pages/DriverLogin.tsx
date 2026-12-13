@@ -32,7 +32,7 @@ const VEHICLE_TYPES: { value: Database["public"]["Enums"]["vehicle_category"]; l
 ];
 const VEHICLE_SIZES = ["small", "medium", "large", "xlarge"] as const;
 
-type PhotoKey = "carFront" | "carRear" | "carSide" | "licenseFront" | "licenseBack";
+type PhotoKey = "carFront" | "carRear" | "carSide" | "licenseFront" | "licenseBack" | "insuranceDoc";
 
 const DriverLogin = () => {
   const navigate = useNavigate();
@@ -70,7 +70,7 @@ const DriverLogin = () => {
   const [licenseCountry, setLicenseCountry] = useState("");
 
   const [photos, setPhotos] = useState<Record<PhotoKey, File | null>>({
-    carFront: null, carRear: null, carSide: null, licenseFront: null, licenseBack: null,
+    carFront: null, carRear: null, carSide: null, licenseFront: null, licenseBack: null, insuranceDoc: null,
   });
 
   const [loading, setLoading] = useState(false);
@@ -109,6 +109,7 @@ const DriverLogin = () => {
     carFront: !!photos.carFront, carRear: !!photos.carRear, carSide: !!photos.carSide,
     licenseNumber, licenseIssued, licenseExpiry, licenseCountry,
     licenseFront: !!photos.licenseFront, licenseBack: !!photos.licenseBack,
+    insuranceDoc: !!photos.insuranceDoc,
   };
 
   const checkStep = (s: number) => {
@@ -151,6 +152,16 @@ const DriverLogin = () => {
       await supabase.from("driver_profiles").update(update).eq("user_id", userId);
     }
 
+    // Insurance document -> private driver-documents, row for admin review
+    if (photos.insuranceDoc) {
+      const file = photos.insuranceDoc;
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${userId}/insurance-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("driver-documents").upload(path, file);
+      if (upErr) toast.error(t("auth.driver.uploadFailed", { label: t("auth.driver.insuranceDoc") }));
+      else await supabase.from("driver_documents").insert({ driver_id: userId, document_type: "insurance", file_path: path, status: "pending" });
+    }
+
     // Licence images -> private driver-documents + rows in driver_documents
     for (const key of ["licenseFront", "licenseBack"] as const) {
       const file = photos[key];
@@ -179,7 +190,7 @@ const DriverLogin = () => {
           <p className="text-sm font-medium text-foreground truncate">{t(labelKey)}</p>
           <p className="text-[11px] text-muted-foreground truncate">{file ? file.name : t("auth.driver.tapToUpload")}</p>
         </div>
-        <input type="file" accept="image/*" className="hidden" aria-label={t(labelKey)}
+        <input type="file" accept={key === "insuranceDoc" ? "image/*,application/pdf" : "image/*"} className="hidden" aria-label={t(labelKey)}
           onChange={(e) => setPhotos((p) => ({ ...p, [key]: e.target.files?.[0] ?? null }))} />
       </label>
     );
@@ -400,6 +411,13 @@ const DriverLogin = () => {
                 {photoSlot("licenseBack", "auth.driver.licenseBack")}
               </div>
             </>
+          )}
+
+          {isSignUp && step === 3 && (
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">{t("auth.driver.insuranceHint")}</p>
+              {photoSlot("insuranceDoc", "auth.driver.insuranceDoc")}
+            </div>
           )}
 
           {(!isSignUp || step === 0) && (
