@@ -415,7 +415,7 @@ const DriverLogin = () => {
 
           {isSignUp && step === 3 && (
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">{t("auth.driver.insuranceHint")}</p>
+              <p className="text-sm text-muted-foreground">{t("auth.driver.insuranceStageHint")}</p>
               {photoSlot("insuranceDoc", "auth.driver.insuranceDoc")}
             </div>
           )}
