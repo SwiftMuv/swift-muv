@@ -46,7 +46,7 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
   const [ownPosition, setOwnPosition] = useState<{ lat: number; lng: number } | null>(null);
   const completingRef = useRef(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [customerPhone, setCustomerPhone] = useState<string | null>(null);
+  const [customer, setCustomer] = useState<{ jobId: string; name: string | null; phone: string | null } | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const voice = useVoiceGuidance();
@@ -89,30 +89,28 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
     message: t("drv.share.message"),
   });
 
+  // The server gives the name and number only to the driver who accepted this job.
   useEffect(() => {
-    if (!bookingId) return;
+    if (!threadJobId) return;
     let active = true;
-    (async () => {
-      const { data: booking } = await supabase
-        .from("bookings")
-        .select("customer_id")
-        .eq("id", bookingId)
-        .maybeSingle();
-      if (!booking?.customer_id) return;
-      const { data: profile } = await supabase
-        .from("customer_profiles")
-        .select("phone")
-        .eq("user_id", booking.customer_id)
-        .maybeSingle();
-      if (active) setCustomerPhone((profile as { phone: string | null } | null)?.phone ?? null);
-    })();
+    let retry: number | undefined;
+    const load = async () => {
+      const { data, error } = await supabase.rpc("get_job_customer", { _job_id: threadJobId });
+      if (!active) return;
+      if (error) retry = window.setTimeout(load, 5_000);
+      else if (data?.[0]) setCustomer({ jobId: threadJobId, name: data[0].full_name, phone: data[0].phone });
+    };
+    void load();
     return () => {
       active = false;
+      window.clearTimeout(retry);
     };
-  }, [bookingId]);
-
+  }, [threadJobId]);
 
   if (!job) return null;
+
+  const current = customer?.jobId === threadJobId ? customer : null;
+  const customerName = current?.name ?? job.customerName;
 
   const currentStepIdx = statusFlow.findIndex((s) => s.status === job.status);
   const nextStep = statusFlow.find((_, i) => i > currentStepIdx) ?? statusFlow[statusFlow.length - 1];
@@ -220,22 +218,26 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
         {/* Customer + Route */}
         <div className="space-y-3 mb-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">{job.customerName}</p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                aria-label={t("drv.activeJob.callCustomer")}
-                onClick={() => {
-                  if (!customerPhone) {
-                    toast.error(t("drv.activeJob.phoneUnavailable"));
-                    return;
-                  }
-                  window.location.href = `tel:${customerPhone}`;
-                }}
-                className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center"
-              >
-                <Phone className="w-4 h-4 text-primary" />
-              </button>
+            <p className="min-w-0 break-words pr-3 text-base font-semibold">{customerName}</p>
+            <div className="flex shrink-0 gap-2">
+              {current?.phone ? (
+                <a
+                  href={`tel:${current.phone}`}
+                  aria-label={t("drv.activeJob.callCustomer")}
+                  className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center"
+                >
+                  <Phone className="w-4 h-4 text-primary" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={t("drv.activeJob.callCustomer")}
+                  onClick={() => toast.error(t("drv.activeJob.phoneUnavailable"))}
+                  className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center"
+                >
+                  <Phone className="w-4 h-4 text-primary" />
+                </button>
+              )}
               <button
                 type="button"
                 aria-label={t("drv.activeJob.messageCustomer")}
@@ -346,7 +348,7 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
             jobId={threadJobId}
             open={chatOpen}
             onOpenChange={setChatOpen}
-            title={t("drv.activeJob.chatWith", { name: job.customerName })}
+            title={t("drv.activeJob.chatWith", { name: customerName })}
           />
         )}
       </SheetContent>

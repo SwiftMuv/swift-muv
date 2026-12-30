@@ -1025,6 +1025,13 @@ export type Database = {
         }[]
       }
       get_job_completion_code: { Args: { _job_id: string }; Returns: string }
+      get_job_customer: {
+        Args: { _job_id: string }
+        Returns: {
+          full_name: string
+          phone: string
+        }[]
+      }
       get_profiles: {
         Args: Record<PropertyKey, never>
         Returns: {

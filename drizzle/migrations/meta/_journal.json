@@ -36,6 +36,20 @@
       "when": 1797101343121,
       "tag": "0004_driver_registration_stages",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798643644091,
+      "tag": "0005_driver_sees_customer_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798643744810,
+      "tag": "0006_driver_can_call_customer",
+      "breakpoints": true
     }
   ]
 }

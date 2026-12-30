@@ -14,3 +14,6 @@
 - [ ] Send every app notification by email; blocked until a sender domain is configured and verified.
 - [x] Keep sharing the driver's position on a trip while Google Maps is open (Android notice + iPhone background location).
 - [ ] Waits on the owner: Google Play foreground-service location declaration, and a real drive on both phones with Google Maps open.
+- [x] Driver sees the customer's name and can call their real number after accepting a job.
+- [x] New bookings appear on the admin page without pressing Refresh.
+- [ ] Waits on the owner: whether the admin page's Complete and Cancel buttons should be allowed to change bookings (the database currently blocks them), and whether Cancel refunds the customer.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -28,6 +28,7 @@ type Booking = {
   move_size: string;
   vehicle_category: string | null;
   created_at: string;
+  updated_at?: string;
   pickup_lat?: number | null; pickup_lng?: number | null; dropoff_lat?: number | null; dropoff_lng?: number | null;
   driver_lat?: number | null; driver_lng?: number | null;
 };
@@ -105,15 +106,40 @@ const AdminDashboard = () => {
   const [bookingFilter, setBookingFilter] = useState<"all" | "pending" | "completed" | "cancelled">("all");
   const [activeTab, setActiveTab] = useState<string>("overview");
 
+  const bookingsLoad = useRef({ started: 0, shown: 0 });
+  const loadBookings = useCallback(async () => {
+    const load = ++bookingsLoad.current.started;
+    const { data, error } = await supabase
+      .from("bookings")
+      .select("id, customer_id, status, total_price, pickup_address, dropoff_address, move_size, vehicle_category, created_at, updated_at, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, driver_lat, driver_lng")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    const rows = (data as Booking[]) ?? [];
+    const customerIds = [...new Set(rows.map((b) => b.customer_id))];
+    const names = customerIds.length
+      ? await supabase.from("customer_profiles").select("user_id, full_name").in("user_id", customerIds)
+      : null;
+    // Never let a slow, older answer replace a newer list.
+    if (load < bookingsLoad.current.shown) return;
+    bookingsLoad.current.shown = load;
+    if (names?.data) setCustomerNames(Object.fromEntries(names.data.map((c) => [c.user_id, c.full_name?.trim() ?? ""])));
+    // A live update can land while this was loading: keep whichever copy is newer.
+    setBookings((prev) => {
+      const shown = new Map(prev.map((b) => [b.id, b]));
+      return rows.map((b) => {
+        const current = shown.get(b.id);
+        return current && Date.parse(current.updated_at ?? "") > Date.parse(b.updated_at ?? "") ? current : b;
+      });
+    });
+    if (names?.error) throw names.error;
+  }, []);
+
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [bRes, pRes, dRes, adRes, vRes, dvRes] = await Promise.all([
-        supabase
-          .from("bookings")
-          .select("id, customer_id, status, total_price, pickup_address, dropoff_address, move_size, vehicle_category, created_at, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, driver_lat, driver_lng")
-          .order("created_at", { ascending: false })
-          .limit(100),
+      const [, pRes, dRes, adRes, vRes, dvRes] = await Promise.all([
+        loadBookings(),
         supabase.rpc("get_profiles"),
         supabase
           .from("driver_profiles")
@@ -133,22 +159,13 @@ const AdminDashboard = () => {
           .from("driver_profiles")
           .select("vehicle_category"),
       ]);
-      if (bRes.error) throw bRes.error;
       if (pRes.error) throw pRes.error;
       if (dRes.error) throw dRes.error;
-      setBookings((bRes.data as Booking[]) ?? []);
       setProfiles(((pRes.data as Profile[]) ?? []).slice(0, 100));
       setPendingDrivers((dRes.data as PendingDriver[]) ?? []);
       setActiveDrivers(adRes.count ?? 0);
       setVehicleCats((vRes.data as VehicleCategoryRow[]) ?? []);
       setDriverVehicles(((dvRes.data as { vehicle_category: string | null }[]) ?? []).map((r) => r.vehicle_category));
-
-      const customerIds = [...new Set((bRes.data ?? []).map((b) => b.customer_id))];
-      if (customerIds.length) {
-        const names = await supabase.from("customer_profiles").select("user_id, full_name").in("user_id", customerIds);
-        if (names.error) throw names.error;
-        setCustomerNames(Object.fromEntries((names.data ?? []).map((c) => [c.user_id, c.full_name?.trim() ?? ""])));
-      }
     } catch (e) {
       console.error(e);
       toast.error(e instanceof Error ? e.message : "Failed to load admin data");
@@ -161,29 +178,28 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     let lastEvent = 0;
-    // Catch up when live updates go quiet, or the meter freezes mid-trip.
-    const catchUp = async () => {
-      const { data } = await supabase
-        .from("bookings")
-        .select("id, status, driver_lat, driver_lng")
-        .in("status", ["assigned", "in_progress"]);
-      if (!data?.length) return;
-      const fresh = new Map((data as Partial<Booking>[]).map((b) => [b.id, b]));
-      setBookings((prev) => prev.map((b) => ({ ...b, ...fresh.get(b.id) })));
-    };
+    const refresh = () => { loadBookings().catch((e) => console.warn("Couldn't refresh bookings", e)); };
+    // Catch up when live updates go quiet, or new bookings are missed and the meter freezes mid-trip.
     const poll = window.setInterval(() => {
-      if (document.visibilityState === "visible" && Date.now() - lastEvent >= 10_000) void catchUp();
+      if (document.visibilityState === "visible" && Date.now() - lastEvent >= 10_000) refresh();
     }, 10_000);
+    const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
     const ch = supabase
       .channel("admin-bookings-progress")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "bookings" }, refresh)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "bookings" }, (p) => {
         lastEvent = Date.now();
         const n = p.new as Booking;
         setBookings((prev) => prev.map((b) => (b.id === n.id ? { ...b, ...n } : b)));
       })
-      .subscribe();
-    return () => { window.clearInterval(poll); supabase.removeChannel(ch); };
-  }, []);
+      .subscribe((status) => { if (status === "SUBSCRIBED") refresh(); });
+    return () => {
+      window.clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
+      supabase.removeChannel(ch);
+    };
+  }, [loadBookings]);
 
   const stats = useMemo(() => {
     const totalRevenue = bookings
