@@ -84,7 +84,10 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
     else if (jobStatus === "arrived") voice.announceStatus("arrived", "You have arrived at the pick-up location.");
     else if (jobStatus === "in_transit") voice.announceStatus("in_transit", "Trip started. Navigating to the drop-off location.");
   }, [jobStatus]); // eslint-disable-line react-hooks/exhaustive-deps
-  const gpsState = useBookingLocationBroadcast(bookingId, Boolean(job) && job?.status !== "completed", onPosition);
+  const gpsState = useBookingLocationBroadcast(bookingId, Boolean(job) && job?.status !== "completed", onPosition, {
+    title: t("drv.share.title"),
+    message: t("drv.share.message"),
+  });
 
   useEffect(() => {
     if (!bookingId) return;

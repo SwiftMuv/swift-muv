@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Geolocation } from "@capacitor/geolocation";
-import { supabase } from "@/integrations/supabase/client";
 import { ensureLocationPermission } from "@/lib/locationPermission";
+import { holdLiveTrip } from "@/lib/liveTrip";
+import { renewSessionForBackground, shareTripPosition } from "@/lib/shareTripPosition";
 import { POSITION_INTERVAL_MS, watchDevicePosition } from "@/lib/watchPosition";
 
 export type BroadcastState = "idle" | "requesting" | "active" | "denied" | "error";
@@ -10,16 +11,20 @@ export type BroadcastState = "idle" | "requesting" | "active" | "denied" | "erro
 
 /**
  * Driver side: watches the device GPS while a trip is active and writes
- * driver_lat / driver_lng onto the booking row (throttled to every ~3s).
+ * driver_lat / driver_lng onto the booking row (throttled to every ~3s). On
+ * phones it carries on while another app, such as Google Maps, is in front.
  */
 export function useBookingLocationBroadcast(
   bookingId: string | null | undefined,
   enabled: boolean,
   onPosition?: (lat: number, lng: number, accuracy: number | null) => void,
+  notice: { title: string; message: string } = { title: "SwiftMuv", message: "Sharing your location with your customer" },
 ) {
   const [state, setState] = useState<BroadcastState>("idle");
   const onPosRef = useRef(onPosition);
   onPosRef.current = onPosition;
+  const noticeRef = useRef(notice);
+  noticeRef.current = notice;
 
   useEffect(() => {
     if (!bookingId || !enabled) {
@@ -29,15 +34,17 @@ export function useBookingLocationBroadcast(
     let cancelled = false;
     let lastSent = 0;
     let stopWatching: (() => void) | null = null;
+    const releaseTrip = holdLiveTrip();
+    const onHidden = () => {
+      if (Capacitor.isNativePlatform() && document.visibilityState === "hidden") void renewSessionForBackground().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onHidden);
 
     const push = async (lat: number, lng: number) => {
       const now = Date.now();
       if (now - lastSent < POSITION_INTERVAL_MS) return;
       lastSent = now;
-      const { error } = await supabase
-        .from("bookings")
-        .update({ driver_lat: lat, driver_lng: lng, driver_location_updated_at: new Date().toISOString() } as never)
-        .eq("id", bookingId);
+      const error = await shareTripPosition(bookingId, lat, lng);
       if (error) {
         console.warn("Driver location update failed:", error.message);
         lastSent = 0; // retry on the next GPS reading
@@ -75,6 +82,14 @@ export function useBookingLocationBroadcast(
           );
         }
       } catch { /* watch below still runs */ }
+      if (Capacitor.isNativePlatform()) {
+        // Android only shows the "sharing your location" notice with this permission; sharing works without it.
+        try {
+          const { LocalNotifications } = await import("@capacitor/local-notifications");
+          if ((await LocalNotifications.checkPermissions()).display !== "granted") await LocalNotifications.requestPermissions();
+        } catch { /* sharing continues without the notice */ }
+        if (cancelled) return;
+      }
       stopWatching = watchDevicePosition(
         (pos) => {
           watching = true;
@@ -82,13 +97,18 @@ export function useBookingLocationBroadcast(
           onPosRef.current?.(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy ?? null);
           push(pos.coords.latitude, pos.coords.longitude);
         },
-        () => setState((s) => (s === "active" ? s : "error")),
+        {
+          onError: () => setState((s) => (s === "active" ? s : "error")),
+          background: noticeRef.current,
+        },
       );
     })();
 
     return () => {
       cancelled = true;
       stopWatching?.();
+      releaseTrip();
+      document.removeEventListener("visibilitychange", onHidden);
     };
   }, [bookingId, enabled]);
 

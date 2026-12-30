@@ -49,6 +49,7 @@ const BookingConfirmation = () => {
 
   const [booking, setBooking] = useState<ActiveBooking | null>(null);
   const [driver, setDriver] = useState<DriverSnapshot | null>(null);
+  const [pickedUp, setPickedUp] = useState(false);
   const { position: livePosition } = useLiveDriverLocation(booking?.id);
   const [eta, setEta] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -81,13 +82,14 @@ const BookingConfirmation = () => {
       }
       const { data: job } = await supabase
         .from("jobs")
-        .select("driver_id")
+        .select("driver_id, status")
         .eq("booking_id", b.id)
         .maybeSingle();
       if (!job?.driver_id) {
         if (active) setDriver(null);
         return;
       }
+      if (active) setPickedUp(["arrived", "loading", "in_transit"].includes(job.status as string));
       const { data: profile } = await supabase
         .from("driver_profiles")
         .select("full_name, avatar_url, profile_picture_url, license_plate, vehicle_make, vehicle_model, vehicle_color, vehicle_year, rating, phone, current_lat, current_lng")
@@ -139,8 +141,10 @@ const BookingConfirmation = () => {
         : null;
 
   // Haversine fallback ETA until the directions service reports a real one.
+  // Once the pick-up is reached, the car heads for the drop-off.
+  const nextStop = pickedUp ? dropoffPos : pickupPos;
   const fallbackEta =
-    driverPos && pickupPos ? Math.max(2, Math.round((haversineKm(driverPos, pickupPos) / 30) * 60)) : null;
+    driverPos && nextStop ? Math.max(2, Math.round((haversineKm(driverPos, nextStop) / 30) * 60)) : null;
   const displayEta = eta ?? fallbackEta;
 
   const hasMapPoints = Boolean(driverPos || pickupPos || dropoffPos);
@@ -159,7 +163,7 @@ const BookingConfirmation = () => {
         {hasMapPoints ? (
           <DriverTrackingMap
             driverLocation={driverPos}
-            pickupLocation={pickupPos}
+            pickupLocation={pickedUp ? null : pickupPos}
             dropoffLocation={dropoffPos}
             onEtaUpdate={handleEtaUpdate}
           />

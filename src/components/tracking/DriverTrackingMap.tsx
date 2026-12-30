@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { holdLiveTrip } from "@/lib/liveTrip";
 import { GoogleRouteMap } from "@/components/maps/GoogleRouteMap";
 import { type LatLngLiteral } from "@/lib/mapCore";
 
@@ -19,6 +21,9 @@ const DriverTrackingMap = ({
   dropoffLocation,
   onEtaUpdate,
 }: DriverTrackingMapProps) => {
+  const live = Boolean(driverLocation);
+  useEffect(() => (live ? holdLiveTrip() : undefined), [live]);
+
   return (
     <GoogleRouteMap
       driver={driverLocation ?? null}

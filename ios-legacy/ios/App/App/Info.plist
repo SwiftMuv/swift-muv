@@ -26,6 +26,10 @@
 	<string>SwiftMuv uses your location to set your pickup point and share your active trip location.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>SwiftMuv uses your location during active trips to show progress to your customer.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UIUserInterfaceStyle</key>
 	<string>Dark</string>
 	<key>UILaunchStoryboardName</key>

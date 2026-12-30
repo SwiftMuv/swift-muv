@@ -63,8 +63,11 @@ describe("isolated Xcode 14.2 support", () => {
       .toContain("PRODUCT_BUNDLE_IDENTIFIER = com.swiftmuv.app;");
   });
 
-  it("loads only the Xcode-compatible native location and local alerts", () => {
-    expect(native.includePlugins).toEqual(["@capacitor/geolocation", "@capacitor/local-notifications"]);
+  it("loads only the Xcode-compatible native location, background location and local alerts", () => {
+    expect(native.includePlugins).toEqual(["@capacitor/geolocation", "@capacitor/local-notifications", "@capacitor-community/background-geolocation"]);
+    // 1.2.25 is the last release registered the Capacitor 5 way.
+    expect(legacy.dependencies["@capacitor-community/background-geolocation"]).toBe("1.2.25");
+    expect(read("ios-legacy/ios/App/App/Info.plist")).toMatch(/<key>UIBackgroundModes<\/key>\s*<array>\s*<string>location<\/string>/);
   });
 
   it("bundles local assets instead of a preview URL", () => {

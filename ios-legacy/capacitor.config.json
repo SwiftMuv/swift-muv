@@ -2,6 +2,6 @@
   "appId": "com.swiftmuv.app",
   "appName": "SwiftMuv",
   "webDir": "dist",
-  "includePlugins": ["@capacitor/geolocation", "@capacitor/local-notifications"],
+  "includePlugins": ["@capacitor/geolocation", "@capacitor/local-notifications", "@capacitor-community/background-geolocation"],
   "ios": { "contentInset": "automatic" }
 }

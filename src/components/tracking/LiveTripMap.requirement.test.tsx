@@ -8,6 +8,7 @@ import { useAssignedDriver } from "@/hooks/useAssignedDriver";
 import AdminDashboard from "@/pages/AdminDashboard";
 import BookingConfirmation from "@/pages/BookingConfirmation";
 import DriverDashboard from "@/pages/DriverDashboard";
+import IdleLogout from "@/components/IdleLogout";
 import LiveTripMap from "./LiveTripMap";
 
 const mocks = vi.hoisted(() => ({
@@ -15,6 +16,11 @@ const mocks = vi.hoisted(() => ({
   watchPosition: vi.fn(),
   clearWatch: vi.fn().mockResolvedValue(undefined),
   native: false,
+  background: false,
+  addWatcher: vi.fn(),
+  removeWatcher: vi.fn().mockResolvedValue(undefined),
+  nativeRequest: vi.fn().mockResolvedValue({ status: 204 }),
+  signOut: vi.fn(),
   assigned: true,
   booking: {
     id: "b1", customer_id: "u1", status: "assigned", pickup_address: "1 First St", dropoff_address: "2 Second St",
@@ -28,8 +34,12 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 vi.mock("@capacitor/core", () => ({
-  Capacitor: { getPlatform: () => (mocks.native ? "android" : "web"), isNativePlatform: () => mocks.native },
-  registerPlugin: () => ({}),
+  Capacitor: { getPlatform: () => (mocks.native ? "android" : "web"), isNativePlatform: () => mocks.native, isPluginAvailable: () => mocks.background },
+  registerPlugin: () => ({ addWatcher: mocks.addWatcher, removeWatcher: mocks.removeWatcher }),
+  CapacitorHttp: { request: mocks.nativeRequest },
+}));
+vi.mock("@capacitor/local-notifications", () => ({
+  LocalNotifications: { checkPermissions: async () => ({ display: "granted" }) },
 }));
 vi.mock("@capacitor/google-maps", () => ({ GoogleMap: {}, LatLngBounds: class {} }));
 vi.mock("@capacitor/geolocation", () => ({
@@ -44,7 +54,7 @@ vi.mock("@/hooks/useGoogleMaps", () => ({ useGoogleMaps: () => ({ ready: true, e
 vi.mock("@/components/maps/HostedIosMap", () => ({ HostedIosMap: vi.fn(() => null) }));
 vi.mock("@/contexts/AuthContext", () => {
   const user = { id: "u1" };
-  return { useAuth: () => ({ user, signOut: vi.fn() }) };
+  return { useAuth: () => ({ user, role: "driver", signOut: mocks.signOut }) };
 });
 vi.mock("@/contexts/I18nContext", () => {
   const t = (key: string, values?: Record<string, unknown>) => (values ? `${key} ${Object.values(values).join(" ")}` : key);
@@ -79,7 +89,9 @@ vi.mock("@/integrations/supabase/client", () => {
     return query;
   };
   return {
-    supabase: { channel: () => channel, removeChannel: vi.fn(), from, rpc: async () => ({ data: [], error: null }) },
+    supabase: {
+      auth: { getSession: async () => ({ data: { session: { access_token: "token", expires_at: 4102444800 } } }) },
+      channel: () => channel, removeChannel: vi.fn(), from, rpc: async () => ({ data: [], error: null }) },
   };
 });
 
@@ -98,6 +110,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "performance", "requestAnimationFrame", "cancelAnimationFrame"] });
   vi.clearAllMocks();
   mocks.native = false;
+  mocks.background = false;
   mocks.assigned = true;
   mocks.driver.current_lat = 45.5;
   mocks.row = { driver_lat: 45.5, driver_lng: -73.6, driver_location_updated_at: "2026-01-01T10:00:00Z" };
@@ -252,5 +265,51 @@ describe("The car moves on the map while the driver is driving", () => {
     hosted.rerender(<BrowserGoogleRouteMap {...second} />);
     await wait(3_100);
     expect(markers.find((m) => m.zIndex === 8)!.position).toEqual({ lat: 45.602, lng: -73.6 });
+  });
+
+  describe("while the driver has Google Maps open", () => {
+    const behind = (hidden: boolean) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (hidden ? "hidden" : "visible") });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    beforeEach(() => {
+      mocks.native = true;
+      mocks.background = true;
+      mocks.addWatcher.mockResolvedValue("bg1");
+    });
+    afterEach(() => behind(false));
+
+    it("The driver's phone shows a notice and keeps sending the car's position to the customer", async () => {
+      renderHook(() => useBookingLocationBroadcast("b1", true));
+      await wait(200);
+      const [options, onPosition] = mocks.addWatcher.mock.calls[0];
+      expect(options.backgroundMessage).toBeTruthy();
+      behind(true);
+      await wait(6 * 60_000);
+      await act(async () => onPosition({ latitude: 45.51, longitude: -73.6, accuracy: 5 }));
+      expect(mocks.nativeRequest).toHaveBeenCalledTimes(1);
+      expect(mocks.nativeRequest.mock.calls[0][0].data).toMatchObject({ driver_lat: 45.51, driver_lng: -73.6 });
+      expect(mocks.addWatcher).toHaveBeenCalledTimes(1);
+    });
+
+    it("The driver's phone stops sharing and removes the notice when the trip ends", async () => {
+      const trip = renderHook(({ on }) => useBookingLocationBroadcast("b1", on), { initialProps: { on: true } });
+      await wait(200);
+      trip.rerender({ on: false });
+      expect(mocks.removeWatcher).toHaveBeenCalledWith({ id: "bg1" });
+    });
+
+    it("A driver on a trip is not signed out for not touching the screen, but is once it ends", async () => {
+      const Trip = ({ on }: { on: boolean }) => {
+        useBookingLocationBroadcast("b1", on);
+        return <MemoryRouter><IdleLogout /></MemoryRouter>;
+      };
+      const view = render(<Trip on />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(25 * 60_000); });
+      expect(mocks.signOut).not.toHaveBeenCalled();
+      view.rerender(<Trip on={false} />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(11 * 60_000); });
+      expect(mocks.signOut).toHaveBeenCalled();
+    });
   });
 });

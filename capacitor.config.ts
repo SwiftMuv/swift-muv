@@ -10,6 +10,9 @@ const config: CapacitorConfig = {
     hostname: 'localhost',
     androidScheme: 'https',
   },
+  // Without this, trip location updates stop about 5 minutes after the driver
+  // switches to Google Maps (required by the background-geolocation plugin).
+  android: { useLegacyBridge: true },
   // NOTE:
   // The `server.url` block below is ONLY for live hot-reload from the Lovable
   // sandbox during development. It must stay COMMENTED OUT for any build you

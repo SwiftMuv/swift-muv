@@ -4,4 +4,8 @@
     <string name="title_activity_main">swift-muv</string>
     <string name="package_name">com.swiftmuv.app</string>
     <string name="custom_url_scheme">com.swiftmuv.app</string>
+    <!-- Permanent notice shown while a driver shares a trip's location. -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Trip location sharing</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_stat_trip</string>
+    <string name="capacitor_background_geolocation_notification_color">#F97316</string>
 </resources>
