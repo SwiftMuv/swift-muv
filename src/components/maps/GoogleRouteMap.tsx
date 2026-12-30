@@ -1,5 +1,5 @@
 /// <reference types="google.maps" />
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGoogleMaps } from "@/hooks/useGoogleMaps";
 import {
   SWIFTMUV_DARK_MAP_STYLES,
@@ -10,10 +10,12 @@ import {
   TRACKING_ROUTE_LINE,
   driverIcon,
   googleBoundsFor,
+  haversineKm,
   isValidLatLng,
   markerSymbol,
   type LatLngLiteral,
 } from "@/lib/mapCore";
+import { createGlider } from "@/lib/vehicleMotion";
 import { cn } from "@/lib/utils";
 import { Capacitor } from "@capacitor/core";
 import IosRouteMap from "./IosRouteMap";
@@ -39,6 +41,14 @@ interface GoogleRouteMapProps {
 
 const defaultPadding: google.maps.Padding = { top: 80, right: 48, bottom: 340, left: 48 };
 const compactPadding: google.maps.Padding = { top: 40, right: 40, bottom: 40, left: 40 };
+
+/** Driving further than this from where the car was first seen starts the follow camera. */
+const FOLLOW_AFTER_KM = 0.03;
+const FOLLOW_ZOOM = 16;
+/** After the viewer drags the map, leave it where they put it for this long. */
+const FOLLOW_PAUSE_MS = 15_000;
+/** Directions are only asked for again once the car has moved this far. */
+const REROUTE_KM = 0.15;
 
 export const GoogleRouteMap = (props: GoogleRouteMapProps) => {
   if (usesHostedMap(Capacitor.getPlatform())) {
@@ -77,10 +87,29 @@ export const BrowserGoogleRouteMap = ({
   const directionsRef = useRef<google.maps.DirectionsService | null>(null);
   const hasFittedRef = useRef(false);
   const routeKeyRef = useRef("");
+  const followRef = useRef<{ from: LatLngLiteral | null; active: boolean; pausedUntil: number }>({
+    from: null,
+    active: false,
+    pausedUntil: 0,
+  });
+  const gliderRef = useRef<ReturnType<typeof createGlider> | null>(null);
+  if (!gliderRef.current) {
+    gliderRef.current = createGlider((point) => markerRefs.current.driver?.setPosition(point));
+  }
 
   const validPickup = isValidLatLng(pickup) ? pickup : null;
   const validDropoff = isValidLatLng(dropoff) ? dropoff : null;
   const validDriver = isValidLatLng(driver) ? driver : null;
+
+  // Where the drawn route starts. It trails the live car so that every GPS
+  // reading does not trigger a paid directions request.
+  const [routeDriver, setRouteDriver] = useState<LatLngLiteral | null>(validDriver);
+  useEffect(() => {
+    setRouteDriver((prev) => {
+      if (!validDriver) return null;
+      return prev && haversineKm(prev, validDriver) < REROUTE_KM ? prev : validDriver;
+    });
+  }, [validDriver?.lat, validDriver?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the latest proposed center in a ref so the init effect can stay
   // stable (deps [ready] only). A changing center must NOT re-run init: the
@@ -108,6 +137,9 @@ export const BrowserGoogleRouteMap = ({
       styles: SWIFTMUV_DARK_MAP_STYLES,
     });
     directionsRef.current = new maps.DirectionsService();
+    mapRef.current.addListener("dragstart", () => {
+      followRef.current.pausedUntil = Date.now() + FOLLOW_PAUSE_MS;
+    });
 
     // The booking sheet and native WebView often resize after mount; without a
     // resize nudge Google Maps keeps a stale (sometimes zero) viewport and
@@ -189,10 +221,12 @@ export const BrowserGoogleRouteMap = ({
       if (!position) {
         existing?.setMap(null);
         markerRefs.current[key] = null;
+        if (key === "driver") gliderRef.current?.stop();
         return;
       }
       if (existing) {
-        existing.setPosition(position);
+        if (key === "driver") gliderRef.current?.moveTo(position);
+        else existing.setPosition(position);
         return;
       }
       markerRefs.current[key] = new maps.Marker({
@@ -201,12 +235,56 @@ export const BrowserGoogleRouteMap = ({
         icon: key === "driver" ? driverIcon(maps) : markerSymbol(maps, key),
         zIndex: key === "driver" ? 5 : 3,
       });
+      if (key === "driver") gliderRef.current?.moveTo(position);
     };
 
     syncMarker("pickup", validPickup);
     syncMarker("dropoff", validDropoff);
     syncMarker("driver", validDriver);
   }, [ready, validDropoff, validDriver, validPickup]);
+
+  // A new next stop (pick-up reached, now to drop-off) starts from the overview again.
+  useEffect(() => {
+    followRef.current = { from: null, active: false, pausedUntil: 0 };
+    hasFittedRef.current = false;
+  }, [validPickup?.lat, validPickup?.lng, validDropoff?.lat, validDropoff?.lng]);
+
+  // Once the car is really driving, zoom to street level and keep it in view.
+  // On the whole-route overview a moving car shifts by about a pixel at a time.
+  useEffect(() => {
+    const map = mapRef.current;
+    const element = containerRef.current;
+    if (!ready || !map || !element || !showLiveBadge || !validDriver) return;
+    const follow = followRef.current;
+    if (!follow.from) follow.from = validDriver;
+    if (Date.now() < follow.pausedUntil) return;
+
+    // Tall maps are partly covered by the trip sheet, so aim above the middle.
+    const tall = element.clientHeight > 500;
+    const aim = tall ? 0.3 : 0.5;
+    const centerOnCar = () => {
+      const projection = map.getProjection();
+      const point = projection?.fromLatLngToPoint(new window.google.maps.LatLng(validDriver.lat, validDriver.lng));
+      if (!projection || !point) return map.panTo(validDriver);
+      point.y += ((0.5 - aim) * element.clientHeight) / 2 ** (map.getZoom() ?? FOLLOW_ZOOM);
+      map.panTo(projection.fromPointToLatLng(point) ?? validDriver);
+    };
+
+    if (!follow.active) {
+      if (haversineKm(follow.from, validDriver) < FOLLOW_AFTER_KM) return;
+      follow.active = true;
+      if ((map.getZoom() ?? 0) < FOLLOW_ZOOM) map.setZoom(FOLLOW_ZOOM);
+      centerOnCar();
+      return;
+    }
+    const bounds = map.getBounds();
+    if (!bounds) return centerOnCar();
+    const ne = bounds.getNorthEast();
+    const sw = bounds.getSouthWest();
+    const x = (validDriver.lng - sw.lng()) / (ne.lng() - sw.lng());
+    const y = (ne.lat() - validDriver.lat) / (ne.lat() - sw.lat());
+    if (x < 0.25 || x > 0.75 || y < (tall ? 0.15 : 0.25) || y > (tall ? 0.45 : 0.75)) centerOnCar();
+  }, [ready, showLiveBadge, validDriver?.lat, validDriver?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const map = mapRef.current;
@@ -217,13 +295,13 @@ export const BrowserGoogleRouteMap = ({
     // (pickup first, then drop-off) so the customer sees the path being taken
     // and a real driving ETA. Falls back to pickup → drop-off before the
     // first driver GPS fix arrives.
-    const origin = routeMode === "directions" ? (validDriver ?? validPickup) : validPickup;
+    const origin = routeMode === "directions" ? (routeDriver ?? validPickup) : validPickup;
     const destination = routeMode === "directions" ? (validDropoff ?? validPickup) : validDropoff;
     // With a live driver and both stops set, route driver → pickup → drop-off
     // so the polyline passes through the pickup point (the customer's stop)
     // and the reported ETA is the time until the driver reaches the pickup.
-    const viaPickup = routeMode === "directions" && Boolean(validDriver && validPickup && validDropoff);
-    const pathBase = [validDriver, validPickup, validDropoff].filter(isValidLatLng);
+    const viaPickup = routeMode === "directions" && Boolean(routeDriver && validPickup && validDropoff);
+    const pathBase = [routeDriver, validPickup, validDropoff].filter(isValidLatLng);
     const explicitPath = (routePath ?? []).filter(isValidLatLng);
     const routeKey = [routeMode, explicitPath.length, explicitPath[0]?.lat, explicitPath[explicitPath.length - 1]?.lng, origin?.lat, origin?.lng, destination?.lat, destination?.lng, validDropoff?.lat, validDropoff?.lng].join("|");
     if (routeKey === routeKeyRef.current) return;
@@ -236,6 +314,7 @@ export const BrowserGoogleRouteMap = ({
     };
 
     const fitPath = (path: LatLngLiteral[]) => {
+      if (followRef.current.active) return;
       const boundsPoints = [...path, validDropoff].filter(isValidLatLng);
       if (!boundsPoints.length) return;
       const bounds = googleBoundsFor(maps, boundsPoints);
@@ -284,7 +363,6 @@ export const BrowserGoogleRouteMap = ({
       return;
     }
 
-    let cancelled = false;
     directionsRef.current?.route(
       {
         origin,
@@ -293,7 +371,8 @@ export const BrowserGoogleRouteMap = ({
         ...(viaPickup && validPickup ? { waypoints: [{ location: validPickup, stopover: true }] } : {}),
       },
       (result, status) => {
-        if (cancelled) return;
+        // Ignore answers for a route that has since been replaced, or a closed map.
+        if (routeKeyRef.current !== routeKey || mapRef.current !== map) return;
         if (status === maps.DirectionsStatus.OK && result?.routes?.[0]) {
           const route = result.routes[0];
           const routePath = route.overview_path.map((point) => ({ lat: point.lat(), lng: point.lng() }));
@@ -303,20 +382,17 @@ export const BrowserGoogleRouteMap = ({
           // pickup point (the first leg), not the full driver → drop-off trip.
           // Before a driver is assigned the route is pickup → drop-off and no
           // ETA is reported; callers fall back to their own estimates.
-          if (validDriver && typeof seconds === "number") onEtaUpdate?.(Math.max(1, Math.round(seconds / 60)));
+          if (routeDriver && typeof seconds === "number") onEtaUpdate?.(Math.max(1, Math.round(seconds / 60)));
           return;
         }
         drawRoute([origin, ...(viaPickup && validPickup ? [validPickup] : []), destination].filter(isValidLatLng));
       },
     );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [fitMode, onEtaUpdate, ready, routeMode, routePath, showLiveBadge, validDropoff, validDriver, validPickup]);
+  }, [fitMode, onEtaUpdate, ready, routeMode, routePath, showLiveBadge, validDropoff, routeDriver, validPickup]);
 
   useEffect(
     () => () => {
+      gliderRef.current?.stop();
       routeRefs.current.casing?.setMap(null);
       routeRefs.current.line?.setMap(null);
       markerRefs.current.pickup?.setMap(null);

@@ -43,6 +43,7 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
   const { t, formatCurrency } = useI18n();
   const [distToDropM, setDistToDropM] = useState<number | null>(null);
   const lastPosRef = useRef<{ lat: number; lng: number } | null>(null);
+  const [ownPosition, setOwnPosition] = useState<{ lat: number; lng: number } | null>(null);
   const completingRef = useRef(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [customerPhone, setCustomerPhone] = useState<string | null>(null);
@@ -59,6 +60,7 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
   const onPosition = useCallback(
     (lat: number, lng: number) => {
       lastPosRef.current = { lat, lng };
+      setOwnPosition({ lat, lng });
       if (dLat == null || dLng == null) return;
       const R = 6371000, r = (v: number) => (v * Math.PI) / 180;
       const a = Math.sin(r(dLat - lat) / 2) ** 2 + Math.cos(r(lat)) * Math.cos(r(dLat)) * Math.sin(r(dLng - lng) / 2) ** 2;
@@ -170,6 +172,7 @@ export const ActiveJobSheet = ({ job, onUpdateStatus, onCancelJob }: ActiveJobSh
           <div className="relative mb-3 h-56 overflow-hidden rounded-xl">
             <LiveTripMap
               bookingId={bookingId}
+              ownPosition={ownPosition}
               target={
                 job.status === "assigned"
                   ? job.pickupLat != null && job.pickupLng != null ? { lat: job.pickupLat, lng: job.pickupLng } : null

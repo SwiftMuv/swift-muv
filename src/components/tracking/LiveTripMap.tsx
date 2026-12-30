@@ -11,6 +11,8 @@ interface Props {
   target: LatLngLiteral | null; // pickup or destination
   destination?: LatLngLiteral | null;
   showWaitingOverlay?: boolean;
+  /** The driver's own phone position; skips the round trip through the booking. */
+  ownPosition?: LatLngLiteral | null;
   onDriverPosition?: (p: LatLngLiteral | null) => void;
   onEtaUpdate?: (min: number) => void;
 }
@@ -47,7 +49,8 @@ function useSmoothPosition(target: LatLngLiteral | null) {
   return pos;
 }
 
-const NativeLiveMap = ({ driver, target, destination }: { driver: LatLngLiteral | null; target: LatLngLiteral | null; destination: LatLngLiteral | null }) => {
+const NativeLiveMap = ({ driver: liveDriver, target, destination }: { driver: LatLngLiteral | null; target: LatLngLiteral | null; destination: LatLngLiteral | null }) => {
+  const driver = useSmoothPosition(liveDriver);
   const elRef = useRef<HTMLElement | null>(null);
   const mapRef = useRef<GoogleMap | null>(null);
   const driverMarker = useRef<string | null>(null);
@@ -177,11 +180,11 @@ const NativeLiveMap = ({ driver, target, destination }: { driver: LatLngLiteral 
 
 /**
  * Live trip tracking: realtime driver position from the booking row,
- * smooth marker movement, loading and connection-lost states.
+ * marker movement (the map itself glides the car between readings), loading and connection-lost states.
  */
-const LiveTripMap = ({ bookingId, target, destination = null, showWaitingOverlay = true, onDriverPosition, onEtaUpdate }: Props) => {
-  const { position, connection } = useLiveDriverLocation(bookingId);
-  const smooth = useSmoothPosition(position);
+const LiveTripMap = ({ bookingId, target, destination = null, showWaitingOverlay = true, ownPosition = null, onDriverPosition, onEtaUpdate }: Props) => {
+  const { position: sharedPosition, connection } = useLiveDriverLocation(bookingId);
+  const position = ownPosition ?? sharedPosition;
   // The native Google Maps plugin only exists in the Android build; the iOS
   // shell uses browser maps, so never mount the native surface there.
   const native = isNativeAndroid();
@@ -193,9 +196,9 @@ const LiveTripMap = ({ bookingId, target, destination = null, showWaitingOverlay
   return (
     <div className="relative h-full w-full bg-background">
       {native ? (
-        <NativeLiveMap driver={smooth} target={target} destination={destination} />
+        <NativeLiveMap driver={position} target={target} destination={destination} />
       ) : (
-        <DriverTrackingMap driverLocation={smooth} pickupLocation={target} dropoffLocation={destination} onEtaUpdate={onEtaUpdate} />
+        <DriverTrackingMap driverLocation={position} pickupLocation={target} dropoffLocation={destination} onEtaUpdate={onEtaUpdate} />
       )}
 
       {!position && showWaitingOverlay && (
