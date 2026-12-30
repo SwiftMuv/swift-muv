@@ -95,6 +95,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [customerNames, setCustomerNames] = useState<Record<string, string>>({});
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [pendingDrivers, setPendingDrivers] = useState<PendingDriver[]>([]);
   const [activeDrivers, setActiveDrivers] = useState(0);
@@ -141,6 +142,13 @@ const AdminDashboard = () => {
       setActiveDrivers(adRes.count ?? 0);
       setVehicleCats((vRes.data as VehicleCategoryRow[]) ?? []);
       setDriverVehicles(((dvRes.data as { vehicle_category: string | null }[]) ?? []).map((r) => r.vehicle_category));
+
+      const customerIds = [...new Set((bRes.data ?? []).map((b) => b.customer_id))];
+      if (customerIds.length) {
+        const names = await supabase.from("customer_profiles").select("user_id, full_name").in("user_id", customerIds);
+        if (names.error) throw names.error;
+        setCustomerNames(Object.fromEntries((names.data ?? []).map((c) => [c.user_id, c.full_name?.trim() ?? ""])));
+      }
     } catch (e) {
       console.error(e);
       toast.error(e instanceof Error ? e.message : "Failed to load admin data");
@@ -462,7 +470,8 @@ const AdminDashboard = () => {
                   recentOrders.map((b) => (
                     <div key={b.id} className="flex items-center justify-between gap-3 rounded-md border border-border p-3 text-sm">
                       <div className="min-w-0">
-                        <div className="truncate font-medium">{b.pickup_address} → {b.dropoff_address}</div>
+                        <div className="truncate font-semibold">{customerNames[b.customer_id] || "Name not provided"}</div>
+                        <div className="truncate">{b.pickup_address} → {b.dropoff_address}</div>
                         <div className="text-xs text-muted-foreground">
                           {new Date(b.created_at).toLocaleString()} · {b.move_size}
                         </div>
@@ -500,7 +509,8 @@ const AdminDashboard = () => {
                   filteredBookings.map((b) => (
                     <div key={b.id} className="flex flex-col gap-2 rounded-md border border-border p-3 text-sm md:flex-row md:items-center md:justify-between">
                       <div className="min-w-0">
-                        <div className="truncate font-medium">{b.pickup_address} → {b.dropoff_address}</div>
+                        <div className="truncate font-semibold">{customerNames[b.customer_id] || "Name not provided"}</div>
+                        <div className="truncate">{b.pickup_address} → {b.dropoff_address}</div>
                         <div className="text-xs text-muted-foreground">
                           {new Date(b.created_at).toLocaleString()} · {b.move_size}
                         </div>
