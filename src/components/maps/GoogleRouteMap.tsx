@@ -34,6 +34,8 @@ interface GoogleRouteMapProps {
   showLiveBadge?: boolean;
   /** Track the device GPS position and show it as a live blue dot. */
   showUserLocation?: boolean;
+  /** The same dot at a position the caller follows (the phone app, for the hosted map). */
+  userLocation?: LatLngLiteral | null;
   fallbackText?: string;
   onEtaUpdate?: (minutes: number) => void;
 }
@@ -68,6 +70,7 @@ export const BrowserGoogleRouteMap = ({
   rounded = false,
   showLiveBadge = false,
   showUserLocation = false,
+  userLocation = null,
   fallbackText = "Loading map…",
 
   onEtaUpdate,
@@ -165,50 +168,50 @@ export const BrowserGoogleRouteMap = ({
 
   // Live device location (blue dot) — keeps the background map "alive" before
   // the customer has picked pickup/drop-off points.
+  const [deviceLocation, setDeviceLocation] = useState<LatLngLiteral | null>(null);
   useEffect(() => {
     if (!ready || !showUserLocation || !navigator.geolocation) return;
-    const maps = window.google.maps;
-    let dot: google.maps.Marker | null = null;
-    let centered = false;
-
     const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        const map = mapRef.current;
-        if (!map) return;
-        const point = { lat: position.coords.latitude, lng: position.coords.longitude };
-        if (!dot) {
-          dot = new maps.Marker({
-            map,
-            position: point,
-            zIndex: 8,
-            icon: {
-              path: maps.SymbolPath.CIRCLE,
-              scale: 7,
-              fillColor: "#4285F4",
-              fillOpacity: 1,
-              strokeColor: "#FFFFFF",
-              strokeWeight: 3,
-            },
-          });
-        } else {
-          dot.setPosition(point);
-        }
-        if (!centered && !validPickup && !validDropoff && !validDriver) {
-          centered = true;
-          map.setCenter(point);
-          map.setZoom(15);
-        }
-      },
+      ({ coords }) => setDeviceLocation({ lat: coords.latitude, lng: coords.longitude }),
       () => undefined,
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
     );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [ready, showUserLocation]);
 
-    return () => {
-      navigator.geolocation.clearWatch(watchId);
-      dot?.setMap(null);
-    };
-  }, [ready, showUserLocation, validPickup, validDropoff, validDriver]);
-
+  const dotRef = useRef<google.maps.Marker | null>(null);
+  const dotGliderRef = useRef<ReturnType<typeof createGlider> | null>(null);
+  if (!dotGliderRef.current) dotGliderRef.current = createGlider((point) => dotRef.current?.setPosition(point));
+  const dot = isValidLatLng(userLocation) ? userLocation : deviceLocation;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !dot) return;
+    const maps = window.google.maps;
+    if (!dotRef.current) {
+      dotRef.current = new maps.Marker({
+        map,
+        position: dot,
+        zIndex: 8,
+        icon: {
+          path: maps.SymbolPath.CIRCLE,
+          scale: 7,
+          fillColor: "#4285F4",
+          fillOpacity: 1,
+          strokeColor: "#FFFFFF",
+          strokeWeight: 3,
+        },
+      });
+      if (!validPickup && !validDropoff && !validDriver) {
+        map.setCenter(dot);
+        map.setZoom(15);
+      }
+    }
+    dotGliderRef.current?.moveTo(dot);
+    // Until a trip is being planned, keep a moving customer on the map.
+    if (!validDropoff && !validDriver && Date.now() >= followRef.current.pausedUntil && map.getBounds()?.contains(dot) === false) {
+      map.panTo(dot);
+    }
+  }, [ready, dot?.lat, dot?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const map = mapRef.current;
@@ -393,6 +396,9 @@ export const BrowserGoogleRouteMap = ({
   useEffect(
     () => () => {
       gliderRef.current?.stop();
+      dotGliderRef.current?.stop();
+      dotRef.current?.setMap(null);
+      dotRef.current = null;
       routeRefs.current.casing?.setMap(null);
       routeRefs.current.line?.setMap(null);
       markerRefs.current.pickup?.setMap(null);

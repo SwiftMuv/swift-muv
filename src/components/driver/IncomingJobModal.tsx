@@ -53,7 +53,8 @@ export const IncomingJobModal = ({ job, seconds = 30, onAccept, onReject }: Prop
       window.clearInterval(id);
       void ctx?.close();
     };
-  }, [job]);
+    // By id: a refreshed distance must not restart the ring or the countdown.
+  }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!job) return;
@@ -70,7 +71,7 @@ export const IncomingJobModal = ({ job, seconds = 30, onAccept, onReject }: Prop
       }
     }, 250);
     return () => window.clearInterval(id);
-  }, [job, seconds]);
+  }, [job?.id, seconds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!job) return null;
 

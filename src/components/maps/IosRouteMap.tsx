@@ -1,15 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { HostedIosMap } from "./HostedIosMap";
+import { ensureLocationPermission } from "@/lib/locationPermission";
+import { watchDevicePosition } from "@/lib/watchPosition";
 import { decodePolyline, isValidLatLng, type LatLngLiteral } from "@/lib/mapCore";
 
 interface Props {
   pickup?: LatLngLiteral | null; dropoff?: LatLngLiteral | null; driver?: LatLngLiteral | null;
   routePath?: LatLngLiteral[] | null; routeMode?: "straight" | "directions";
   fitMode?: "always" | "smart"; showLiveBadge?: boolean; rounded?: boolean;
+  showUserLocation?: boolean;
   className?: string; fallbackText?: string; onEtaUpdate?: (minutes: number) => void;
 }
 export default function IosRouteMap(props: Props) {
   const [path, setPath] = useState<LatLngLiteral[]>([]);
+  const [userLocation, setUserLocation] = useState<LatLngLiteral | null>(null);
+  // The hosted page cannot read the phone's GPS, so the app follows it and passes the point on.
+  useEffect(() => {
+    if (!props.showUserLocation) { setUserLocation(null); return; }
+    let stop: (() => void) | null = null;
+    let active = true;
+    void ensureLocationPermission().then((permission) => {
+      if (!active || permission === "denied" || permission === "unavailable") return;
+      stop = watchDevicePosition(({ coords }) => setUserLocation({ lat: coords.latitude, lng: coords.longitude }));
+    });
+    return () => { active = false; stop?.(); };
+  }, [props.showUserLocation]);
   const liveDriver = useRef(props.driver);
   liveDriver.current = props.driver;
   const etaCallback = useRef(props.onEtaUpdate);
@@ -55,5 +70,5 @@ export default function IosRouteMap(props: Props) {
     const poll = window.setInterval(() => void refresh(), 30000);
     return () => { active = false; window.clearTimeout(timer); window.clearInterval(poll); };
   }, [pickup?.lat, pickup?.lng, dropoff?.lat, dropoff?.lng, Boolean(driver), props.routeMode, props.routePath]);
-  return <HostedIosMap className={props.className} rounded={props.rounded} fallbackText={props.fallbackText} state={{ pickup, dropoff, driver, routePath: props.routePath?.length ? props.routePath : path, fitMode: props.fitMode ?? "always", showLiveBadge: props.showLiveBadge ?? false }} />;
+  return <HostedIosMap className={props.className} rounded={props.rounded} fallbackText={props.fallbackText} state={{ pickup, dropoff, driver, routePath: props.routePath?.length ? props.routePath : path, fitMode: props.fitMode ?? "always", showLiveBadge: props.showLiveBadge ?? false, ...(userLocation ? { userLocation } : {}) }} />;
 }

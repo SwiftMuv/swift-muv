@@ -67,10 +67,16 @@ export function useDriverGeolocation(userId: string | undefined, enabled: boolea
         timeout: 20_000,
       });
 
-      // Periodic heartbeat in case watchPosition is quiet (driver stationary)
+      // Take a fresh reading when the watch is quiet. Re-sending the last one
+      // would keep a moving driver parked at an old spot if the watch had died.
       interval = window.setInterval(() => {
-        if (lastCoords.current) push(lastCoords.current.lat, lastCoords.current.lng);
-      }, 30_000);
+        if (Date.now() - lastSentAt.current < 15_000) return;
+        navigator.geolocation.getCurrentPosition(onPos, onErr, {
+          enableHighAccuracy: true,
+          timeout: 10_000,
+          maximumAge: 0,
+        });
+      }, 15_000);
     })();
 
     return () => {

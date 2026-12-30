@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLiveDriverLocation } from "@/hooks/useLiveDriverLocation";
 import { haversineKm, type LatLngLiteral } from "@/lib/mapCore";
 
 export interface AssignedDriver {
@@ -16,12 +17,13 @@ export interface AssignedDriver {
 
 /**
  * Live snapshot of the driver assigned to a booking: real name, phone number,
- * vehicle details and an expected arrival time derived from their last known
- * position. Refreshes on job/driver changes and every 10s while mounted.
+ * vehicle details and an expected arrival time derived from the live position
+ * shared on the trip (their profile's last position until the first one arrives).
  */
 export const useAssignedDriver = (bookingId: string | null, pickup: LatLngLiteral | null) => {
   const [driver, setDriver] = useState<AssignedDriver | null>(null);
   const [loading, setLoading] = useState(false);
+  const { position: livePosition } = useLiveDriverLocation(bookingId);
 
   useEffect(() => {
     if (!bookingId) {
@@ -95,8 +97,9 @@ export const useAssignedDriver = (bookingId: string | null, pickup: LatLngLitera
 
   // Expected arrival at the pickup point from the driver's last known position
   // (~30 km/h city average) — the tracking map refines it with a real route.
+  const position = driver ? (livePosition ?? driver.position) : null;
   const etaMinutes =
-    driver?.position && pickup ? Math.max(2, Math.round((haversineKm(driver.position, pickup) / 30) * 60)) : null;
+    position && pickup ? Math.max(2, Math.round((haversineKm(position, pickup) / 30) * 60)) : null;
 
   return { driver, loading, etaMinutes };
 };

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import DriverTrackingMap from "@/components/tracking/DriverTrackingMap";
 import { StatusTimeline } from "@/components/tracking/StatusTimeline";
+import { useLiveDriverLocation } from "@/hooks/useLiveDriverLocation";
 import { useDriverStatusUpdates } from "@/hooks/useDriverStatusUpdates";
 import { useI18n } from "@/contexts/I18nContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,6 +49,7 @@ const BookingConfirmation = () => {
 
   const [booking, setBooking] = useState<ActiveBooking | null>(null);
   const [driver, setDriver] = useState<DriverSnapshot | null>(null);
+  const { position: livePosition } = useLiveDriverLocation(booking?.id);
   const [eta, setEta] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const { currentStatus, statusHistory, latestUpdate } = useDriverStatusUpdates();
@@ -130,9 +132,11 @@ const BookingConfirmation = () => {
       ? { lat: booking.dropoff_lat, lng: booking.dropoff_lng }
       : null;
   const driverPos: LatLngLiteral | null =
-    driver?.current_lat != null && driver?.current_lng != null
-      ? { lat: driver.current_lat, lng: driver.current_lng }
-      : null;
+    driver && livePosition
+      ? livePosition
+      : driver?.current_lat != null && driver?.current_lng != null
+        ? { lat: driver.current_lat, lng: driver.current_lng }
+        : null;
 
   // Haversine fallback ETA until the directions service reports a real one.
   const fallbackEta =

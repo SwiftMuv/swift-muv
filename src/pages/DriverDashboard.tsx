@@ -280,6 +280,16 @@ const DriverDashboard = () => {
     };
   }, [loadAvailable, t]);
 
+  // Offers show how far the driver is from each pick-up and only cover nearby
+  // ones, so refresh them while the driver is moving, not just on new bookings.
+  useEffect(() => {
+    if (!isApproved || !isOnline || activeJob) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadAvailable();
+    }, 15_000);
+    return () => window.clearInterval(id);
+  }, [isApproved, isOnline, activeJob, loadAvailable]);
+
   // Queue the next matching request into the high-priority popup
   useEffect(() => {
     if (!isApproved || !isOnline || activeJob) {
@@ -287,7 +297,8 @@ const DriverDashboard = () => {
       return;
     }
     setIncoming((cur) => {
-      if (cur && available.some((j) => j.id === cur.id) && !rejected.includes(cur.id)) return cur;
+      const same = cur && available.find((j) => j.id === cur.id);
+      if (same && !rejected.includes(same.id)) return same;
       return available.find((j) => !rejected.includes(j.id)) ?? null;
     });
   }, [available, rejected, isOnline, isApproved, activeJob]);

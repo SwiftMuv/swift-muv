@@ -11,4 +11,4 @@
 - [x] Check compatibility rules and document Mac setup and remaining device checks.
 - [x] Prevent iOS commands from falling back to Capacitor 8 and document recovery from missing CapApp-SPM.
 - [x] Block pending and rejected drivers from seeing, accepting, or receiving job offers.
-- [ ] Send every app notification by email; blocked until a sender domain is configured and verified.
+- [ ] Send every app notification by email; blocked until a sender domain is configured and verified.- [ ] Keep sharing the driver's position on a trip while Google Maps is open (Android notice + iPhone background location); needs a phone check and the Google Play location declaration.

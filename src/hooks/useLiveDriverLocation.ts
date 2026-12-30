@@ -18,6 +18,8 @@ export function useLiveDriverLocation(bookingId: string | null | undefined) {
   const [connection, setConnection] = useState<RealtimeState>("connecting");
 
   useEffect(() => {
+    setPosition(null);
+    setUpdatedAt(null);
     if (!bookingId) return;
     let active = true;
     let lastReceived = 0;

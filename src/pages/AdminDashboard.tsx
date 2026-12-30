@@ -152,14 +152,29 @@ const AdminDashboard = () => {
   useEffect(() => { loadAll(); }, []);
 
   useEffect(() => {
+    let lastEvent = 0;
+    // Catch up when live updates go quiet, or the meter freezes mid-trip.
+    const catchUp = async () => {
+      const { data } = await supabase
+        .from("bookings")
+        .select("id, status, driver_lat, driver_lng")
+        .in("status", ["assigned", "in_progress"]);
+      if (!data?.length) return;
+      const fresh = new Map((data as Partial<Booking>[]).map((b) => [b.id, b]));
+      setBookings((prev) => prev.map((b) => ({ ...b, ...fresh.get(b.id) })));
+    };
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible" && Date.now() - lastEvent >= 10_000) void catchUp();
+    }, 10_000);
     const ch = supabase
       .channel("admin-bookings-progress")
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "bookings" }, (p) => {
+        lastEvent = Date.now();
         const n = p.new as Booking;
         setBookings((prev) => prev.map((b) => (b.id === n.id ? { ...b, ...n } : b)));
       })
       .subscribe();
-    return () => { supabase.removeChannel(ch); };
+    return () => { window.clearInterval(poll); supabase.removeChannel(ch); };
   }, []);
 
   const stats = useMemo(() => {
