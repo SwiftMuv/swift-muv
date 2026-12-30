@@ -106,3 +106,24 @@ describe("New bookings show up on the admin page by themselves", () => {
     expect(screen.getByText("pending bookings")).toBeInTheDocument();
   });
 });
+
+describe("Admins only view bookings and can't change them", () => {
+  const openBookings = async () => {
+    render(<MemoryRouter><AdminDashboard /></MemoryRouter>);
+    fireEvent.click(screen.getAllByText("Bookings")[0]);
+    await screen.findByText("All bookings");
+  };
+
+  it("The admin sees no button that completes or cancels a booking", async () => {
+    await openBookings();
+    expect(screen.queryByRole("button", { name: "Complete" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+  });
+
+  it("The admin still sees each booking's status and price", async () => {
+    await openBookings();
+    const row = (await screen.findByText(/1 First St/)).parentElement!.parentElement!;
+    expect(within(row).getByText("pending")).toBeInTheDocument();
+    expect(within(row).getByText("$50")).toBeInTheDocument();
+  });
+});

@@ -300,20 +300,6 @@ const AdminDashboard = () => {
     }
   };
 
-  const updateBookingStatus = async (id: string, status: "completed" | "cancelled") => {
-    setActioningId(id);
-    try {
-      const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
-      if (error) throw error;
-      toast.success(`Booking marked ${status}`);
-      setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Update failed");
-    } finally {
-      setActioningId(null);
-    }
-  };
-
   const toggleVehicleCat = async (cat: VehicleCategoryRow) => {
     setActioningId(cat.id);
     try {
@@ -537,16 +523,6 @@ const AdminDashboard = () => {
                           {b.status}
                         </Badge>
                         <span className="font-semibold">{formatCurrency(Number(b.total_price))}</span>
-                        {b.status !== "completed" && b.status !== "cancelled" && (
-                          <>
-                            <Button size="sm" variant="outline" onClick={() => updateBookingStatus(b.id, "completed")} disabled={actioningId === b.id}>
-                              Complete
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => updateBookingStatus(b.id, "cancelled")} disabled={actioningId === b.id}>
-                              Cancel
-                            </Button>
-                          </>
-                        )}
                       </div>
                     </div>
                   ))
