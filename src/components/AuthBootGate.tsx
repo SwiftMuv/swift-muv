@@ -21,6 +21,10 @@ const AuthBootGate = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (loading) return;
 
+    // A reset link opens in a browser that has often never stored a version.
+    // Signing out here would destroy the reset session before it is used.
+    if (location.pathname === "/reset-password") return;
+
     const storedVersion = localStorage.getItem("appVersion");
     if (storedVersion !== BUILD_VERSION) {
       localStorage.setItem("appVersion", BUILD_VERSION);

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { KeyRound, Eye, EyeOff, AlertTriangle, Loader2 } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
+import { isEmailLinkSession } from "@/lib/recoverySession";
 import swiftmuvLogo from "@/assets/swiftmuv-logo.png";
 
 type LinkState = "validating" | "valid" | "invalid";
@@ -59,16 +60,12 @@ const PwInput = ({
 const ResetPassword = () => {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [oldPassword, setOldPassword] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showOld, setShowOld] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showRepeat, setShowRepeat] = useState(false);
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
-  const [isRecovery, setIsRecovery] = useState(false);
-  const [email, setEmail] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [linkState, setLinkState] = useState<LinkState>("validating");
   const [linkError, setLinkError] = useState<string>("");
@@ -106,41 +103,32 @@ const ResetPassword = () => {
       return;
     }
 
-    if (hasRecoveryIntent) setIsRecovery(true);
-
     // Handle PKCE-style ?code=... reset links
     const code = queryParams.get("code");
     if (code) {
-      supabase.auth.exchangeCodeForSession(code).then(({ data, error }) => {
+      supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
         if (error) {
           setLinkState("invalid");
           setLinkError(t("auth.resetPassword.invalidOrExpiredMessage"));
           return;
         }
-        setIsRecovery(true);
         setReady(true);
         setLinkState("valid");
-        setEmail(data.session?.user?.email ?? null);
       });
     }
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setIsRecovery(true);
+      if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && isEmailLinkSession(session))) {
         setReady(true);
         setLinkState("valid");
-        setEmail(session?.user?.email ?? null);
-      } else if (event === "SIGNED_IN" && session) {
-        setReady(true);
-        setEmail(session.user?.email ?? null);
-        if (linkState === "validating") setLinkState("valid");
       }
     });
 
     supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session) {
+      // The link's URL is already cleared by now, so the session itself has to say
+      // it came from an email. An ordinary login must not change the password here.
+      if (data.session && isEmailLinkSession(data.session)) {
         setReady(true);
-        setEmail(data.session.user?.email ?? null);
         setLinkState((prev) => (prev === "invalid" ? prev : "valid"));
         const { data: roleRow } = await supabase
           .from("user_roles")
@@ -149,7 +137,7 @@ const ResetPassword = () => {
           .maybeSingle();
         setUserRole((roleRow?.role as string) ?? null);
       } else if (!hasRecoveryIntent && !code) {
-        // No active session and no recovery intent in URL — treat as invalid entry.
+        // No reset session and no recovery intent in URL — treat as invalid entry.
         setLinkState("invalid");
         setLinkError(t("auth.resetPassword.noValidLinkMessage"));
       } else if (hasRecoveryIntent && !code) {
@@ -179,17 +167,6 @@ const ResetPassword = () => {
       return toast.error(t("auth.resetPassword.passwordTooShort"));
     }
     setLoading(true);
-
-    if (!isRecovery && email) {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password: oldPassword,
-      });
-      if (signInError) {
-        setLoading(false);
-        return toast.error(t("auth.resetPassword.oldPasswordIncorrect"));
-      }
-    }
 
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
@@ -266,16 +243,11 @@ const ResetPassword = () => {
           </h1>
           <p className="text-sm text-muted-foreground">
             {ready
-              ? isRecovery
-                ? t("auth.resetPassword.enterNewPassword")
-                : t("auth.resetPassword.enterCurrentAndNew")
+              ? t("auth.resetPassword.enterNewPassword")
               : t("auth.resetPassword.validatingRecovery")}
           </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!isRecovery && (
-            <PwInput {...pwLabels} id="old-password" label={t("auth.resetPassword.oldPassword")} value={oldPassword} onChange={setOldPassword} show={showOld} setShow={setShowOld} />
-          )}
           <PwInput {...pwLabels} id="new-password" label={t("auth.resetPassword.newPassword")} value={password} onChange={setPassword} show={showNew} setShow={setShowNew} />
           <PwInput {...pwLabels} id="repeat-password" label={t("auth.resetPassword.repeatNewPassword")} value={confirmPassword} onChange={setConfirmPassword} show={showRepeat} setShow={setShowRepeat} />
           <Button type="submit" className="w-full rounded-xl h-11 font-semibold" disabled={loading || !ready}>
