@@ -1,0 +1,102 @@
+:root {
+  /* SwiftMuv logo palette — dark slate surfaces with deep blue and electric teal. */
+  color-scheme: dark;
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
+
+  --card: 220 38% 15%;
+  --card-foreground: 210 40% 98%;
+
+  --popover: 221 47% 7%;
+  --popover-foreground: 0 0% 100%;
+  --popover-border: 217 33% 18%;
+
+  --primary: 216 84% 35%;
+  --primary-foreground: 0 0% 100%;
+  --primary-glow: 174 75% 48%;
+  --brand-orange: 25 95% 53%;
+  --brand-navy: 222 47% 11%;
+  --brand-navy-2: 217 33% 17%;
+
+  --secondary: 218 30% 20%;
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 218 30% 20%;
+  --muted-foreground: 215 20% 72%;
+
+  --accent: 174 75% 43%;
+  --accent-foreground: 0 0% 100%;
+
+  --section: 221 42% 13%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 217 27% 25%;
+  --input: 217 27% 25%;
+  --ring: 174 75% 43%;
+
+  --radius: 0.75rem;
+
+  --gradient-primary: linear-gradient(135deg, hsl(216 84% 35%), hsl(174 75% 43%));
+  --shadow-primary: 0 8px 24px -8px hsl(174 75% 43% / 0.4);
+
+  --sidebar-background: 222 47% 11%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 174 75% 43%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 218 30% 20%;
+  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-border: 217 27% 25%;
+  --sidebar-ring: 174 75% 43%;
+
+  --swift-success: 152 76% 40%;
+  --swift-warning: 45 100% 51%;
+  --swift-danger: 0 72% 51%;
+  --swift-info: 210 100% 52%;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: 222 47% 11%;
+  --foreground: 210 40% 96%;
+
+  --card: 220 38% 15%;
+  --card-foreground: 210 40% 96%;
+
+  --popover: 221 47% 7%;
+  --popover-foreground: 0 0% 100%;
+  --popover-border: 217 33% 18%;
+
+  --primary: 216 84% 35%;
+  --primary-foreground: 0 0% 100%;
+  --primary-glow: 174 75% 48%;
+  --brand-orange: 25 95% 53%;
+  --brand-navy: 222 47% 11%;
+  --brand-navy-2: 217 33% 17%;
+
+  --secondary: 218 30% 20%;
+  --secondary-foreground: 210 40% 96%;
+
+  --muted: 218 30% 20%;
+  --muted-foreground: 215 20% 72%;
+
+  --accent: 174 75% 43%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 62.8% 40%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 217 27% 25%;
+  --input: 217 27% 25%;
+  --ring: 174 75% 43%;
+
+  --sidebar-background: 222 47% 11%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 174 75% 43%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 218 30% 20%;
+  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-border: 217 27% 25%;
+  --sidebar-ring: 174 75% 43%;
+}

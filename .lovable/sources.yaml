@@ -1,9 +1,9 @@
 tokens:
-    - file: src/index.css
+    - file: src/theme.css
       operation: css-variables
     - file: tailwind.config.ts
       operation: js-object-path
       path: theme.extend
 components:
-    - file: src/main.tsx
+    - file: src/index.ts
       operation: ts-named-exports
