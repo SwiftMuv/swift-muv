@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { BUILD_VERSION } from "@/lib/buildVersion";
 
-const PUBLIC_PATHS = ["/", "/drivers", "/contact", "/how-it-works", "/business", "/faq", "/index", "/login", "/driver", "/driver/login", "/reset-password", "/about", "/terms", "/payout-setup"];
+const PUBLIC_PATHS = ["/", "/drivers", "/contact", "/how-it-works", "/business", "/faq", "/index", "/login", "/driver", "/driver/login", "/reset-password", "/about", "/terms", "/payout-setup", "/design-system"];
 
 const isPublic = (path: string) =>
   PUBLIC_PATHS.includes(path) || path.startsWith("/about") || path.startsWith("/terms");

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -36,6 +37,9 @@ import Drivers from "./pages/site/Drivers.tsx";
 import Contact from "./pages/site/Contact.tsx";
 
 const isNativeApp = Capacitor.isNativePlatform();
+
+// Component showcase for the editor preview; left out of published builds and phone apps.
+const DesignSystem = import.meta.env.DEV ? lazy(() => import("./pages/DesignSystem.tsx")) : null;
 
 const queryClient = new QueryClient();
 
@@ -124,6 +128,7 @@ const App = () => (
               }
             />
             <Route path="/receipt/:bookingId" element={<ProtectedRoute requiredRole="customer"><Receipt /></ProtectedRoute>} />
+            {DesignSystem && <Route path="/design-system" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />}
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
