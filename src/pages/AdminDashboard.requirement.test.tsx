@@ -8,6 +8,7 @@ vi.mock("@/contexts/I18nContext", () => ({ useI18n: () => ({ t: (k: string) => k
 vi.mock("@/components/admin/AdminPricingSettings", () => ({ default: () => null, AdminPricingSettings: () => null }));
 const db = vi.hoisted(() => ({
   rows: {} as Record<string, unknown[]>,
+  weekly: [] as { week_start: string; completed_moves: number; platform_fees: number }[],
   onInsert: null as null | ((payload: unknown) => void),
 }));
 const booking = (id: string, customer_id: string, pickup_address: string) => ({
@@ -16,6 +17,7 @@ const booking = (id: string, customer_id: string, pickup_address: string) => ({
 });
 beforeEach(() => {
   db.onInsert = null;
+  db.weekly = [];
   db.rows = {
     bookings: [booking("b1", "c1", "1 First St"), booking("b2", "c2", "2 Second St"), booking("b3", "c3", "3 Third St")],
     customer_profiles: [
@@ -40,7 +42,14 @@ vi.mock("@/integrations/supabase/client", () => {
     },
     subscribe: () => channel,
   };
-  return { supabase: { from, rpc: async () => ({ data: [], error: null }), channel: () => channel, removeChannel: vi.fn() } };
+  return {
+    supabase: {
+      from,
+      rpc: async (name: string) => ({ data: name === "get_admin_weekly_move_summary" ? db.weekly : [], error: null }),
+      channel: () => channel,
+      removeChannel: vi.fn(),
+    },
+  };
 });
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -125,5 +134,28 @@ describe("Admins only view bookings and can't change them", () => {
     const row = (await screen.findByText(/1 First St/)).parentElement!.parentElement!;
     expect(within(row).getByText("pending")).toBeInTheDocument();
     expect(within(row).getByText("$50")).toBeInTheDocument();
+  });
+});
+
+describe("Admins see weekly completed moves and platform fees", () => {
+  it("The admin sees each week's completed move count and platform fees", async () => {
+    db.weekly = [
+      { week_start: "2026-01-05", completed_moves: 4, platform_fees: 80 },
+      { week_start: "2025-12-29", completed_moves: 2, platform_fees: 35 },
+    ];
+    render(<MemoryRouter><AdminDashboard /></MemoryRouter>);
+
+    const latest = await screen.findByRole("row", { name: /Week of Jan 5, 2026/ });
+    expect(within(latest).getByText("4")).toBeInTheDocument();
+    expect(within(latest).getByText("$80")).toBeInTheDocument();
+
+    const previous = screen.getByRole("row", { name: /Week of Dec 29, 2025/ });
+    expect(within(previous).getByText("2")).toBeInTheDocument();
+    expect(within(previous).getByText("$35")).toBeInTheDocument();
+  });
+
+  it("The admin is told when no moves have been completed", async () => {
+    render(<MemoryRouter><AdminDashboard /></MemoryRouter>);
+    expect(await screen.findByText("No completed moves yet")).toBeInTheDocument();
   });
 });

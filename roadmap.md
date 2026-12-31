@@ -17,3 +17,4 @@
 - [x] Driver sees the customer's name and can call their real number after accepting a job.
 - [x] New bookings appear on the admin page without pressing Refresh.
 - [x] Admins only view bookings: the Complete and Cancel buttons are removed from the admin page.
+- [x] Admin dashboard summarizes completed moves and platform fees by completion week.

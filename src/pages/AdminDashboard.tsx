@@ -33,6 +33,12 @@ type Booking = {
   driver_lat?: number | null; driver_lng?: number | null;
 };
 
+type WeeklyMoveSummary = {
+  week_start: string;
+  completed_moves: number;
+  platform_fees: number;
+};
+
 type Profile = {
   id: string;
   full_name: string | null;
@@ -65,6 +71,11 @@ const hk = (a: number, b: number, c: number, d: number) => {
   return 2 * 6371 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y));
 };
 
+const formatWeekStart = (value: string) =>
+  new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric",
+  });
+
 const TripProgress = ({ b }: { b: Booking }) => {
   if (b.status === "cancelled") return null;
   let pct = 0;
@@ -96,6 +107,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [weeklySummaries, setWeeklySummaries] = useState<WeeklyMoveSummary[]>([]);
   const [customerNames, setCustomerNames] = useState<Record<string, string>>({});
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [pendingDrivers, setPendingDrivers] = useState<PendingDriver[]>([]);
@@ -135,6 +147,12 @@ const AdminDashboard = () => {
     if (names?.error) throw names.error;
   }, []);
 
+  const loadWeeklySummary = useCallback(async () => {
+    const { data, error } = await supabase.rpc("get_admin_weekly_move_summary");
+    if (error) throw error;
+    setWeeklySummaries(data ?? []);
+  }, []);
+
   const loadAll = async () => {
     setLoading(true);
     try {
@@ -158,6 +176,7 @@ const AdminDashboard = () => {
         supabase
           .from("driver_profiles")
           .select("vehicle_category"),
+        loadWeeklySummary(),
       ]);
       if (pRes.error) throw pRes.error;
       if (dRes.error) throw dRes.error;
@@ -178,7 +197,10 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     let lastEvent = 0;
-    const refresh = () => { loadBookings().catch((e) => console.warn("Couldn't refresh bookings", e)); };
+    const refresh = () => {
+      loadBookings().catch((e) => console.warn("Couldn't refresh bookings", e));
+      loadWeeklySummary().catch((e) => console.warn("Couldn't refresh weekly summary", e));
+    };
     // Catch up when live updates go quiet, or new bookings are missed and the meter freezes mid-trip.
     const poll = window.setInterval(() => {
       if (document.visibilityState === "visible" && Date.now() - lastEvent >= 10_000) refresh();
@@ -199,7 +221,7 @@ const AdminDashboard = () => {
       document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(ch);
     };
-  }, [loadBookings]);
+  }, [loadBookings, loadWeeklySummary]);
 
   const stats = useMemo(() => {
     const totalRevenue = bookings
@@ -370,6 +392,43 @@ const AdminDashboard = () => {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <DollarSign className="h-4 w-4 text-primary" /> Weekly moves & platform fees
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">Monday–Sunday · based on completion time (UTC)</p>
+              </CardHeader>
+              <CardContent>
+                {loading ? (
+                  <SkeletonRows />
+                ) : weeklySummaries.length === 0 ? (
+                  <Empty label="No completed moves yet" />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm" aria-label="Weekly completed moves and platform fees">
+                      <thead>
+                        <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                          <th scope="col" className="pb-2 font-medium">Week</th>
+                          <th scope="col" className="pb-2 text-right font-medium">Completed moves</th>
+                          <th scope="col" className="pb-2 text-right font-medium">Platform fees</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {weeklySummaries.map((week) => (
+                          <tr key={week.week_start} className="border-b border-border last:border-0">
+                            <td className="py-3">Week of {formatWeekStart(week.week_start)}</td>
+                            <td className="py-3 text-right font-medium">{week.completed_moves}</td>
+                            <td className="py-3 text-right font-semibold">{formatCurrency(Number(week.platform_fees))}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">

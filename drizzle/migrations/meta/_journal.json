@@ -50,6 +50,13 @@
       "when": 1798643744810,
       "tag": "0006_driver_can_call_customer",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798717390528,
+      "tag": "0007_admin_weekly_move_summary",
+      "breakpoints": true
     }
   ]
 }

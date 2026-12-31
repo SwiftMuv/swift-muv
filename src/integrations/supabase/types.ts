@@ -1015,6 +1015,14 @@ export type Database = {
         Returns: number
       }
       generate_referral_code: { Args: { _name: string }; Returns: string }
+      get_admin_weekly_move_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          completed_moves: number
+          platform_fees: number
+          week_start: string
+        }[]
+      }
       get_driver_reviews: {
         Args: { _driver_id: string; _limit?: number }
         Returns: {
