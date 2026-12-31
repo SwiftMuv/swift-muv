@@ -7,24 +7,24 @@ type PublicPageMetadata = {
 
 export const PUBLIC_PAGE_METADATA: Record<string, PublicPageMetadata> = {
   "/": {
-    title: "SwiftMuv — On-Demand Moving & Furniture Delivery",
-    description: "Book a vetted driver for local moving and furniture delivery across Canada, with upfront pricing and live GPS tracking from pickup to drop-off.",
+    title: "SwiftMuv — Local Movers & Furniture Delivery",
+    description: "Book local movers for on-demand moving and furniture delivery across Canada, with upfront pricing, vetted drivers and live GPS tracking.",
   },
   "/how-it-works": {
-    title: "How SwiftMuv Works — Quotes, Drivers & Live Tracking",
-    description: "See how SwiftMuv takes you from an upfront quote and vehicle choice to secure payment, live driver tracking and an itemized receipt.",
+    title: "How SwiftMuv Works — Book Local Movers Online",
+    description: "Get an upfront price, choose a vehicle, book a vetted driver and track your local move from pickup to drop-off.",
   },
   "/drivers": {
     title: "Drive with SwiftMuv — Flexible Moving Jobs",
     description: "Apply to drive with SwiftMuv, choose when you go online, accept nearby moving jobs and withdraw your earnings to your bank.",
   },
   "/business": {
-    title: "SwiftMuv for Business — Deliveries & Office Moves",
-    description: "Arrange furniture and large-item deliveries, office moves and other business transport with upfront pricing and clear receipts.",
+    title: "SwiftMuv for Business — Furniture Delivery & Office Moves",
+    description: "Arrange same-day furniture delivery, office moves and large-item transport with upfront pricing and itemized receipts.",
   },
   "/faq": {
-    title: "SwiftMuv FAQs — Pricing, Payments & Live Tracking",
-    description: "Find answers about SwiftMuv pricing, debit-card payments, live driver tracking, driver approval and booking a move ahead of time.",
+    title: "SwiftMuv FAQs — Moving Prices, Payments & Live Tracking",
+    description: "Find answers about moving prices, debit-card payments, live driver tracking, driver approval and booking a move ahead of time.",
   },
   "/contact": {
     title: "Contact SwiftMuv — Moving, Booking & Driver Support",
