@@ -24,6 +24,7 @@ import About from "./pages/About.tsx";
 import Terms from "./pages/Terms.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import PayoutSetup from "./pages/PayoutSetup.tsx";
 import AccountDeletion from "./pages/AccountDeletion.tsx";
 import { Capacitor } from "@capacitor/core";
 import PublicLayout from "@/components/site/PublicLayout";
@@ -67,6 +68,7 @@ const App = () => (
             <Route path="/terms" element={<Terms />} />
             <Route path="/terms-of-service" element={<TermsOfService />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/payout-setup" element={<PayoutSetup />} />
             <Route path="/account-deletion" element={<AccountDeletion />} />
             <Route path="/index" element={<EntryRedirect />} />
             <Route path="/login" element={<CustomerLogin />} />

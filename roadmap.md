@@ -21,3 +21,6 @@
 - [x] Point swiftmuv.com and www.swiftmuv.com at the app in Porkbun DNS; both connected.
 - [x] Unset www.swiftmuv.com as primary; swift-muv.lovable.app is primary again and both custom addresses serve the site with no forwarding, so installed phone apps keep their map address.
 - [ ] Publish the project again so the hosting supplies a working map access for swiftmuv.com; a map built on the live custom domain still shows Google's "can't load correctly" panel while it renders streets on swift-muv.lovable.app.
+- [x] Real driver payouts: drivers link a bank through Stripe, their share moves to their own Stripe account, and Withdraw pays their bank.
+- [ ] Waits on the owner: Stripe Connect turned on in SwiftMuv's Stripe account, then one real driver setup and withdrawal; SwiftMuv payouts paused until the first driver's CA$1.60 has moved; new phone builds for the new Wallet.
+- [ ] Waits on the owner: minimum withdrawal amount (built with none).

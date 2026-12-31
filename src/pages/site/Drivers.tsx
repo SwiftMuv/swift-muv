@@ -8,7 +8,7 @@ import readyPhoto from "@/assets/driver-ready-to-go.webp.asset.json";
 const perks = [
   { icon: Clock, title: "Drive when you want", text: "Go online and offline whenever it suits you." },
   { icon: MapPin, title: "Jobs near you", text: "Get move requests close to where you are." },
-  { icon: Wallet, title: "Fast payouts", text: "Earnings land in your wallet as soon as a trip completes, with instant withdrawals." },
+  { icon: Wallet, title: "Fast payouts", text: "Earnings land in your wallet as soon as a trip completes, and you can withdraw them to your bank." },
   { icon: BadgeCheck, title: "Pro Verified badge", text: "Get approved and stand out to customers." },
 ];
 

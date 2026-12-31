@@ -339,6 +339,51 @@ export type Database = {
         }
         Relationships: []
       }
+      driver_earning_entries: {
+        Row: {
+          amount: number
+          created_at: string
+          driver_id: string
+          id: string
+          job_id: string | null
+          kind: string
+          stripe_charge_id: string | null
+          stripe_payment_intent_id: string
+          stripe_transfer_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          driver_id: string
+          id?: string
+          job_id?: string | null
+          kind: string
+          stripe_charge_id?: string | null
+          stripe_payment_intent_id: string
+          stripe_transfer_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          driver_id?: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          stripe_charge_id?: string | null
+          stripe_payment_intent_id?: string
+          stripe_transfer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_earning_entries_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       driver_payouts: {
         Row: {
           amount: number
@@ -1087,6 +1132,21 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      record_driver_earning: {
+        Args: {
+          _amount: number
+          _charge_id: string
+          _job_id: string
+          _kind: string
+          _payment_intent_id: string
+          _platform_fee?: number
+        }
+        Returns: boolean
+      }
+      reserve_driver_payout: {
+        Args: { _amount: number; _driver_id: string }
+        Returns: string
       }
       validate_promo_code: {
         Args: { _code: string; _subtotal: number }

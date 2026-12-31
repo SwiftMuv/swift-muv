@@ -1,49 +1,56 @@
 import { useCallback, useEffect, useState } from "react";
-import { DollarSign, ArrowUpRight, TrendingUp, Clock, Loader2, Landmark } from "lucide-react";
+import { DollarSign, ArrowUpRight, TrendingUp, Clock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import BankDetailsForm from "@/components/driver/BankDetailsForm";
+import DriverStripeConnect from "@/components/driver/DriverStripeConnect";
+import { useDriverPayoutAccount } from "@/hooks/useDriverPayoutAccount";
 import { useI18n } from "@/contexts/I18nContext";
 
 interface JobRow { id: string; driver_earnings: number; earnings_status: string; completed_at: string | null; }
 interface PayoutRow { id: string; amount: number; status: string; created_at: string; }
-interface BankRow { id: string; bank_name: string; account_last4: string; account_holder_name: string; }
+interface EntryRow { amount: number; }
 
 const WalletScreen = () => {
   const { user } = useAuth();
   const { t, formatCurrency, formatDate } = useI18n();
   const [loading, setLoading] = useState(true);
-  const [bank, setBank] = useState<BankRow | null>(null);
+  const { data: account, dataUpdatedAt, isError, isFetching, refetch } = useDriverPayoutAccount();
   const [jobs, setJobs] = useState<JobRow[]>([]);
+  const [entries, setEntries] = useState<EntryRow[]>([]);
   const [payouts, setPayouts] = useState<PayoutRow[]>([]);
   const [amount, setAmount] = useState("");
   const [withdrawing, setWithdrawing] = useState(false);
   const [showWithdraw, setShowWithdraw] = useState(false);
-  const [showBankForm, setShowBankForm] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
-    const [{ data: jobsData }, { data: payoutsData }, { data: bankData }] = await Promise.all([
+    const [{ data: jobsData }, { data: payoutsData }, { data: entriesData }] = await Promise.all([
       supabase.from("jobs").select("id, driver_earnings, earnings_status, completed_at").eq("driver_id", user.id),
       supabase.from("driver_payouts").select("id, amount, status, created_at").eq("driver_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("driver_bank_details").select("id, bank_name, account_last4, account_holder_name").eq("driver_id", user.id).maybeSingle(),
+      supabase.from("driver_earning_entries").select("amount").eq("driver_id", user.id),
     ]);
     setJobs((jobsData ?? []) as JobRow[]);
     setPayouts((payoutsData ?? []) as PayoutRow[]);
-    setBank((bankData ?? null) as BankRow | null);
+    setEntries((entriesData ?? []) as EntryRow[]);
     setLoading(false);
   }, [user]);
 
-  useEffect(() => { load(); }, [load]);
+  // Checking the payout account can release earnings and settle withdrawals, so reload after it.
+  useEffect(() => { load(); }, [load, dataUpdatedAt]);
 
   const pendingEarnings = jobs.filter((j) => j.earnings_status === "pending").reduce((s, j) => s + Number(j.driver_earnings ?? 0), 0);
-  const releasedEarnings = jobs.filter((j) => j.earnings_status === "released").reduce((s, j) => s + Number(j.driver_earnings ?? 0), 0);
+  // Job shares and tips. Keep in step with reserve_driver_payout in the database.
+  const releasedEarnings = entries.reduce((s, e) => s + Number(e.amount), 0);
   const reservedPayouts = payouts.filter((p) => ["pending", "processing", "paid"].includes(p.status)).reduce((s, p) => s + Number(p.amount ?? 0), 0);
   const available = Math.max(0, Math.round((releasedEarnings - reservedPayouts) * 100) / 100);
+
+  const bank = account?.bank ?? null;
+  const bankLabel = bank ? `${bank.name} ••${bank.last4}` : "";
+  const readyNow = account?.state === "ready" ? Math.min(available, account.withdrawable) : 0;
+  const clearing = account?.state === "ready" ? Math.round((available - readyNow) * 100) / 100 : 0;
 
   const thisWeek = jobs.filter((j) => {
     if (!j.completed_at) return false;
@@ -59,26 +66,22 @@ const WalletScreen = () => {
   }).reduce((s, j) => s + Number(j.driver_earnings ?? 0), 0);
 
   const handleWithdraw = async () => {
-    if (!bank) {
-      toast.error(t("wallet.linkBankFirst"));
-      setShowBankForm(true);
-      return;
-    }
     const amt = parseFloat(amount);
     if (!amt || amt <= 0) return toast.error(t("wallet.enterValidAmount"));
-    if (amt > available) return toast.error(t("wallet.onlyAvailable", { amount: formatCurrency(available) }));
+    if (amt > readyNow) return toast.error(t("wallet.onlyAvailable", { amount: formatCurrency(readyNow) }));
     setWithdrawing(true);
-    const { data: sessionData } = await supabase.auth.getSession();
-    const token = sessionData.session?.access_token;
     const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>("driver-withdraw", {
-      headers: { Authorization: `Bearer ${token}` },
       body: { amount: amt },
     });
     setWithdrawing(false);
-    if (error || data?.error) return toast.error(data?.error ?? error?.message ?? t("wallet.withdrawFailed"));
+    if (error || data?.error) {
+      void refetch();
+      return toast.error(data?.error ?? t("wallet.withdrawFailed"));
+    }
     toast.success(t("wallet.withdrawRequested", { amount: formatCurrency(amt) }));
     setShowWithdraw(false);
     setAmount("");
+    void refetch();
     load();
   };
 
@@ -96,35 +99,36 @@ const WalletScreen = () => {
             <Clock className="w-3 h-3" /> {t("wallet.pending", { amount: formatCurrency(pendingEarnings) })}
           </p>
         )}
-        <div className="mt-4 flex gap-2">
-          {bank ? (
-            <Button
-              onClick={() => { setAmount(available.toFixed(2)); setShowWithdraw(true); }}
-              variant="secondary"
-              disabled={available <= 0}
-              className="rounded-xl h-10 px-5 font-semibold text-sm bg-white/20 hover:bg-white/30 text-primary-foreground border-0"
-            >
-              <ArrowUpRight className="w-4 h-4 mr-1.5" /> {t("wallet.withdraw")}
-            </Button>
-          ) : (
-            <Button onClick={() => setShowBankForm(true)} variant="secondary" className="rounded-xl h-10 px-5 font-semibold text-sm bg-white/20 hover:bg-white/30 text-primary-foreground border-0">
-              <ArrowUpRight className="w-4 h-4 mr-1.5" /> {t("wallet.withdraw")}
-            </Button>
-          )}
-        </div>
-        {bank && (
-          <p className="text-[11px] mt-2 opacity-80">{bank.bank_name} ••{bank.account_last4}</p>
+        {clearing > 0 && (
+          <p className="mt-1 flex items-center gap-1 text-xs opacity-80">
+            <Clock className="h-3 w-3" /> {t("drv.payout.clearing", { amount: formatCurrency(clearing) })}
+          </p>
+        )}
+        {account?.state === "ready" && (
+          <Button
+            onClick={() => { setAmount(readyNow.toFixed(2)); setShowWithdraw(true); }}
+            variant="secondary"
+            disabled={readyNow <= 0}
+            className="mt-4 h-10 rounded-xl px-5 text-sm font-semibold"
+          >
+            <ArrowUpRight className="mr-1.5 h-4 w-4" /> {t("wallet.withdraw")}
+          </Button>
         )}
       </div>
 
-      {showBankForm && (
-        <BankDetailsForm onSaved={() => { setShowBankForm(false); load(); }} onCancel={() => setShowBankForm(false)} />
+      {account ? <DriverStripeConnect account={account} /> : isError ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4">
+          <p className="text-sm text-muted-foreground">{t("drv.payout.statusError")}</p>
+          <Button variant="outline" size="sm" disabled={isFetching} onClick={() => void refetch()}>{t("drv.payout.retry")}</Button>
+        </div>
+      ) : (
+        <div className="flex justify-center rounded-xl border bg-card p-4"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
       )}
 
       {showWithdraw && (
         <div className="rounded-xl bg-card border p-4 space-y-3">
-          <p className="text-sm font-medium">{t("wallet.requestWithdrawal", { bank: `${bank?.bank_name} ••${bank?.account_last4}` })}</p>
-          <Input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("wallet.amount")} />
+          <p className="text-sm font-medium">{t("wallet.requestWithdrawal", { bank: bankLabel })}</p>
+          <Input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label={`${t("wallet.amount")} (CAD)`} placeholder={`${t("wallet.amount")} (CAD)`} />
           <p className="text-xs text-muted-foreground">{t("wallet.pendingProcessing")}</p>
           <div className="flex gap-2">
             <Button onClick={handleWithdraw} disabled={withdrawing} className="flex-1 rounded-xl h-11 font-semibold">
@@ -161,7 +165,7 @@ const WalletScreen = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">{t("wallet.withdrawal")}</p>
-                  <p className="text-xs text-muted-foreground">{formatDate(p.created_at)} · {p.status}</p>
+                  <p className="text-xs text-muted-foreground">{formatDate(p.created_at)} · {t(`drv.payout.status.${p.status}`)}</p>
                 </div>
                 <p className="text-sm font-semibold tabular-nums" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                   −{formatCurrency(Number(p.amount))}

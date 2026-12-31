@@ -1,81 +1,52 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
+// Pays a driver's withdrawal from their Stripe account to their bank.
+// Refusals answer 200 with { error, code }, so every app version can show the message.
+import { z } from 'npm:zod@3';
+import { adminClient, corsHeaders, getCaller, json, stripeClient } from '../_shared/driverRequest.ts';
+import { sendDriverTransfers, setupState, syncPayouts, withdraw } from '../_shared/driverPayouts.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-const json = (b: unknown, s = 200) =>
-  new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+const Body = z.object({ amount: z.coerce.number().positive().max(100_000) });
 
-// Driver withdrawal: verifies the driver has linked bank details and creates a
-// pending payout transaction request. Actual disbursement is handled offline by admins
-// (or a downstream processor) by updating the driver_payouts row to 'processing'/'paid'.
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorized' }, 401);
+    const caller = await getCaller(req);
+    if (!caller) return json({ error: 'Unauthorized' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: 'Invalid amount' }, 400);
+    const amountCents = Math.round(parsed.data.amount * 100);
+    if (amountCents < 1) return json({ error: 'Invalid amount' }, 400);
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const admin = adminClient();
+    const { data: profile } = await admin.from('driver_profiles').select('stripe_connect_id').eq('user_id', caller.id).maybeSingle();
+    const accountId = profile?.stripe_connect_id;
+    if (!accountId) return json({ code: 'setup_required', error: 'Set up payouts in Wallet before you withdraw.' });
 
-    const { data: claims } = await supabase.auth.getClaims(authHeader.replace('Bearer ', ''));
-    if (!claims?.claims) return json({ error: 'Unauthorized' }, 401);
-    const driverId = claims.claims.sub as string;
+    const stripe = stripeClient();
+    const state = setupState(await stripe.accounts.retrieve(accountId));
+    if (state !== 'ready') return json({ code: 'setup_required', error: 'Finish your payout setup in Wallet before you withdraw.' });
 
-    const { amount } = await req.json();
-    const amt = Number(amount);
-    if (!amt || amt <= 0) return json({ error: 'Invalid amount' }, 400);
+    await sendDriverTransfers(stripe, admin, caller.id, accountId);
+    await syncPayouts(stripe, admin, caller.id, accountId);
+    const result = await withdraw(stripe, admin, caller.id, accountId, amountCents);
 
-    // 1. Must have linked bank account in driver_bank_details
-    const { data: bank } = await admin
-      .from('driver_bank_details')
-      .select('id, account_last4, bank_name')
-      .eq('driver_id', driverId)
-      .maybeSingle();
-    if (!bank) return json({ error: 'Link a bank account before requesting a withdrawal' }, 400);
+    if (!result.ok) {
+      const error = result.code === 'not_ready'
+        ? `Only CA$${(result.withdrawable ?? 0).toFixed(2)} can be withdrawn right now. The rest is still clearing.`
+        : result.code === 'insufficient'
+          ? 'That is more than your available balance.'
+          : `Stripe could not send this withdrawal: ${result.message}`;
+      return json({ code: result.code, withdrawable: result.withdrawable, error });
+    }
 
-    // 2. Compute available balance: released earnings minus prior pending/processing/paid payouts
-    const { data: jobs } = await admin
-      .from('jobs')
-      .select('driver_earnings')
-      .eq('driver_id', driverId)
-      .eq('earnings_status', 'released');
-    const released = (jobs ?? []).reduce((s, j: any) => s + Number(j.driver_earnings ?? 0), 0);
-
-    const { data: payouts } = await admin
-      .from('driver_payouts')
-      .select('amount, status')
-      .eq('driver_id', driverId)
-      .in('status', ['pending', 'processing', 'paid']);
-    const reserved = (payouts ?? []).reduce((s, p: any) => s + Number(p.amount ?? 0), 0);
-
-    const available = Math.round((released - reserved) * 100) / 100;
-    if (amt > available) return json({ error: `Only $${available.toFixed(2)} available` }, 400);
-
-    // 3. Create pending payout transaction request
-    const { data: payoutRow, error: insErr } = await admin
-      .from('driver_payouts')
-      .insert({ driver_id: driverId, amount: amt, status: 'pending' })
-      .select()
-      .single();
-    if (insErr) return json({ error: insErr.message }, 500);
-
-    // 4. In-app notification for the driver
+    const amount = amountCents / 100;
     await admin.from('notifications').insert({
-      user_id: driverId,
+      user_id: caller.id,
       type: 'payout_requested',
-      title: 'Withdrawal requested',
-      body: `Your $${amt.toFixed(2)} withdrawal to ${bank.bank_name} ••${bank.account_last4} is pending.`,
-      data: { payout_id: payoutRow.id, amount: amt },
+      title: 'Withdrawal on its way',
+      body: `Your CA$${amount.toFixed(2)} withdrawal is being sent to your bank.`,
+      data: { payout_id: result.payoutId, amount },
     });
-
-    return json({ ok: true, payoutId: payoutRow.id, amount: amt, status: 'pending' });
+    return json({ ok: true, payoutId: result.payoutId, amount, status: result.status });
   } catch (err) {
     console.error('driver-withdraw error', err);
     return json({ error: err instanceof Error ? err.message : 'unknown' }, 500);

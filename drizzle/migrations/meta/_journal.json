@@ -57,6 +57,20 @@
       "when": 1798717390528,
       "tag": "0007_admin_weekly_move_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798732739449,
+      "tag": "0008_driver_earnings_ledger_and_payouts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798732982906,
+      "tag": "0009_payment_system_can_update_booking_money",
+      "breakpoints": true
     }
   ]
 }

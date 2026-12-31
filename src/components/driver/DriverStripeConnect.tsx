@@ -1,91 +1,95 @@
-import { useState } from "react";
-import { CreditCard, Loader2, ShieldCheck, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { ArrowRight, Clock, Landmark, Loader2, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "@/hooks/use-toast";
 import { useI18n } from "@/contexts/I18nContext";
+import { closeReservedCheckoutWindow, reserveStripeCheckoutWindow } from "@/lib/checkoutRedirect";
+import type { PayoutAccount } from "@/hooks/useDriverPayoutAccount";
 
-const DriverStripeConnect = () => {
-  const { user } = useAuth();
+// Phones open Stripe in the browser, where the driver is not signed in, so they come back to a public page.
+const returnUrl = () => Capacitor.isNativePlatform()
+  ? "https://swift-muv.lovable.app/payout-setup"
+  : `${window.location.origin}/driver/dashboard?tab=wallet`;
+
+const MESSAGE: Record<PayoutAccount["state"], string> = {
+  not_started: "drv.stripe.description",
+  incomplete: "drv.payout.incomplete",
+  action_required: "drv.payout.actionRequired",
+  verifying: "drv.payout.verifying",
+  ready: "drv.payout.ready",
+};
+
+interface DriverStripeConnectProps {
+  account: PayoutAccount;
+}
+
+const DriverStripeConnect = ({ account }: DriverStripeConnectProps) => {
   const { t } = useI18n();
-  const [loading, setLoading] = useState(false);
+  const [opening, setOpening] = useState(false);
 
-  const handleConnect = async () => {
-    if (!user) {
-      toast({ title: t("drv.stripe.notSignedInTitle"), description: t("drv.stripe.notSignedInDesc"), variant: "destructive" });
+  // The phone app stays open behind the browser, so clear the spinner on return.
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === "visible") setOpening(false); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  const openStripe = async () => {
+    setOpening(true);
+    const reserved = reserveStripeCheckoutWindow();
+    const { data, error } = await supabase.functions.invoke<{ url?: string }>("stripe-connect", {
+      body: { action: "link", returnUrl: returnUrl(), refreshUrl: returnUrl() },
+    });
+    if (error || !data?.url) {
+      closeReservedCheckoutWindow(reserved);
+      setOpening(false);
+      toast.error(t("drv.stripe.failedDefault"));
       return;
     }
-
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("stripe-connect", {
-        body: { driverId: user.id, email: user.email },
-      });
-
-      if (error) throw error;
-
-      const url: string | undefined = data?.url;
-      const stripeConnectId: string | undefined = data?.stripe_connect_id ?? data?.accountId;
-
-      if (!url) throw new Error(t("drv.stripe.noUrl"));
-
-      if (stripeConnectId) {
-        const { error: updateError } = await supabase
-          .from("driver_profiles")
-          .update({ stripe_connect_id: stripeConnectId })
-          .eq("user_id", user.id);
-
-        if (updateError) {
-          console.error("Failed to save stripe_connect_id", updateError);
-        }
-      }
-
-      window.location.href = url;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : t("drv.stripe.failedDefault");
-      toast({ title: t("drv.stripe.failedTitle"), description: message, variant: "destructive" });
-      setLoading(false);
+    if (reserved) {
+      reserved.location.href = data.url;
+      setOpening(false);
+    } else {
+      window.location.href = data.url;
     }
   };
 
-  return (
-    <Card className="w-full max-w-md border-border/60 shadow-sm">
-      <CardHeader className="space-y-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <CreditCard className="h-6 w-6" />
+  if (account.state === "ready") {
+    return (
+      <Card className="flex items-center gap-3 p-4">
+        <Landmark className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+        <div className="min-w-0 flex-1 text-sm font-medium">
+          <p className="truncate">{account.bank?.name || t("drv.payout.ready")}</p>
+          {account.bank && <p className="text-xs text-muted-foreground">••{account.bank.last4}</p>}
         </div>
-        <CardTitle className="text-2xl">{t("drv.stripe.setupPayouts")}</CardTitle>
-        <CardDescription>
-          {t("drv.stripe.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <p>{t("drv.stripe.secureNote")}</p>
-        </div>
-        <Button onClick={handleConnect} disabled={loading} className="w-full" size="lg">
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {t("drv.stripe.redirecting")}
-            </>
-          ) : (
-            <>
-              {t("drv.stripe.connect")}
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
+        <Button variant="ghost" size="sm" className="shrink-0 px-2" onClick={openStripe} disabled={opening}>
+          {opening && <Loader2 className="h-4 w-4 animate-spin" />}{t("drv.payout.manage")}
         </Button>
-      </CardContent>
+      </Card>
+    );
+  }
+
+  const waiting = account.state === "verifying";
+  return (
+    <Card className="space-y-4 p-4">
+      <div className="flex items-start gap-3">
+        {waiting
+          ? <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+          : <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />}
+        <div className="space-y-1">
+          <h2 className="font-display text-base font-semibold">{t("drv.stripe.setupPayouts")}</h2>
+          <p className="text-sm text-muted-foreground">{t(MESSAGE[account.state])}</p>
+          {account.state === "not_started" && <p className="text-xs text-muted-foreground">{t("drv.stripe.secureNote")}</p>}
+        </div>
+      </div>
+      <Button onClick={openStripe} disabled={opening} variant={waiting ? "outline" : "default"} className="h-11 w-full rounded-xl font-semibold">
+        {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {t(opening ? "drv.stripe.redirecting" : account.state === "not_started" ? "drv.stripe.connect" : waiting ? "drv.payout.manage" : "drv.payout.continue")}
+        {!opening && !waiting && <ArrowRight className="h-4 w-4" />}
+      </Button>
     </Card>
   );
 };

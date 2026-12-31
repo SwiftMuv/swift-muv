@@ -2,6 +2,7 @@
 // Listens for `checkout.session.completed`.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@17';
+import { sendDriverTransfers } from '../_shared/driverPayouts.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -55,66 +56,37 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   );
 
-  // ---- Tip flow: transfer 100% of tip to driver's Stripe Connect account ----
+  // ---- Tip flow: 100% of the tip goes to the driver ----
   if (meta.kind === 'swiftmuv_tip') {
-    const jobId = meta.job_id;
-    const bookingId = meta.booking_id;
-    const driverId = meta.driver_id;
-    const amount = Number(meta.amount ?? 0);
-    if (!jobId || !driverId || !amount) {
-      return new Response(JSON.stringify({ received: true, ignored: 'tip_missing_meta' }), {
-        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    const reply = (body: Record<string, unknown>, status = 200) => new Response(JSON.stringify({ received: true, ...body }), {
+      status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+    const tipPi = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
+    const amount = Number(session.amount_total ?? 0) / 100;
+    if (!meta.job_id || !tipPi || amount <= 0) return reply({ ignored: 'tip_missing_meta' });
+    if (session.payment_status !== 'paid') return reply({ ignored: 'tip_unpaid' });
+
+    // Recorded once per payment, so a repeated delivery never adds the tip twice.
+    const { data: recorded, error: tipError } = await admin.rpc('record_driver_earning', {
+      _job_id: meta.job_id, _kind: 'tip', _amount: amount, _payment_intent_id: tipPi, _charge_id: null,
+    });
+    if (tipError) {
+      console.error('tip record failed', tipError);
+      return reply({ error: 'tip_not_recorded' }, 500);
     }
 
-    // Idempotency: skip if we already transferred this session's tip.
-    const transferGroup = `tip_${session.id}`;
+    // If the driver has no payout account yet, the tip moves once they set one up.
     try {
-      const existing = await stripe.transfers.list({ transfer_group: transferGroup, limit: 1 });
-      if (existing.data.length > 0) {
-        return new Response(JSON.stringify({ received: true, tip: 'already_transferred' }), {
-          status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+      const { data: job } = await admin.from('jobs').select('driver_id').eq('id', meta.job_id).maybeSingle();
+      const { data: driverProfile } = await admin.from('driver_profiles')
+        .select('stripe_connect_id').eq('user_id', job?.driver_id).maybeSingle();
+      if (job && driverProfile?.stripe_connect_id) {
+        await sendDriverTransfers(stripe, admin, job.driver_id, driverProfile.stripe_connect_id);
       }
     } catch (e) {
-      console.warn('tip transfer lookup failed', e);
+      console.error('tip transfer failed', e);
     }
-
-    // Record the paid tip now that Stripe has confirmed payment.
-    if (session.payment_status === 'paid') {
-      const { data: jobRow } = await admin.from('jobs').select('tip_amount').eq('id', jobId).maybeSingle();
-      const newTip = Math.round((Number(jobRow?.tip_amount ?? 0) + amount) * 100) / 100;
-      await admin.from('jobs').update({ tip_amount: newTip }).eq('id', jobId);
-      if (bookingId) await admin.from('bookings').update({ tip_amount: newTip }).eq('id', bookingId);
-    }
-
-    const { data: driverProfile } = await admin
-      .from('driver_profiles')
-      .select('stripe_connect_id')
-      .eq('user_id', driverId)
-      .maybeSingle();
-
-    let transferId: string | null = null;
-    if (driverProfile?.stripe_connect_id) {
-      try {
-        const transfer = await stripe.transfers.create({
-          amount: Math.round(amount * 100),
-          currency: (session.currency ?? 'cad').toLowerCase(),
-          destination: driverProfile.stripe_connect_id,
-          transfer_group: transferGroup,
-          metadata: { kind: 'swiftmuv_tip', job_id: jobId, booking_id: bookingId, driver_id: driverId },
-        });
-        transferId = transfer.id;
-      } catch (e) {
-        console.error('tip transfer failed', e);
-      }
-    } else {
-      console.warn('tip received but driver has no stripe_connect_id', { driverId, jobId });
-    }
-
-    return new Response(JSON.stringify({ received: true, tip: { amount, transferId } }), {
-      status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return reply({ tip: { amount, recorded } });
   }
 
   if (meta.kind !== 'swiftmuv_booking') {

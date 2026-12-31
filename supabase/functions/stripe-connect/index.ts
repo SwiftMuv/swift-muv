@@ -1,107 +1,113 @@
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import Stripe from 'npm:stripe@17';
+// A driver's Stripe payout account.
+//   { action: 'status' } -> setup state, bank and what can be withdrawn now
+//   { action: 'link' }   -> Stripe page to finish setup, or to change bank details once set up
+import { z } from 'npm:zod@3';
 import { safeOrigin, safeUrl } from '../_shared/pricing.ts';
+import { adminClient, corsHeaders, getCaller, json, stripeClient } from '../_shared/driverRequest.ts';
+import {
+  releaseJobEarnings, retryKey, sendDriverTransfers, setupState, syncPayouts, withdrawableCents,
+} from '../_shared/driverPayouts.ts';
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+const Body = z.object({
+  action: z.enum(['status', 'link']).default('link'),
+  returnUrl: z.string().max(500).optional(),
+  refreshUrl: z.string().max(500).optional(),
+});
+
+type StripeClient = ReturnType<typeof stripeClient>;
+type Admin = ReturnType<typeof adminClient>;
+
+async function createAccount(stripe: StripeClient, admin: Admin, driverId: string, email?: string): Promise<string> {
+  const params = {
+    type: 'express' as const,
+    country: 'CA',
+    email,
+    business_profile: { mcc: '4214', url: 'https://swiftmuv.com', product_description: 'Moving and delivery services through SwiftMuv' },
+    // Money leaves for the bank only when the driver asks for it in the app.
+    settings: { payouts: { schedule: { interval: 'manual' as const } } },
+    metadata: { driver_id: driverId },
+  };
+  let account;
+  try {
+    account = await stripe.accounts.create(
+      { ...params, capabilities: { transfers: { requested: true } } },
+      { idempotencyKey: retryKey(`driver-account-${driverId}`) },
+    );
+  } catch (e) {
+    // Some country pairs refuse transfers unless card payments are requested with them.
+    if (!String((e as Error)?.message).includes('card_payments')) throw e;
+    account = await stripe.accounts.create(
+      { ...params, capabilities: { transfers: { requested: true }, card_payments: { requested: true } } },
+      { idempotencyKey: retryKey(`driver-account-cards-${driverId}`) },
+    );
   }
 
+  const { error } = await admin.from('driver_profiles')
+    .update({ stripe_connect_id: account.id })
+    .eq('user_id', driverId)
+    .is('stripe_connect_id', null);
+  if (error) throw new Error(error.message);
+  // A second tap may have saved its account first; that one is the driver's.
+  const { data } = await admin.from('driver_profiles').select('stripe_connect_id').eq('user_id', driverId).maybeSingle();
+  if (!data?.stripe_connect_id) throw new Error('Payout account could not be saved');
+  return data.stripe_connect_id;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    const caller = await getCaller(req);
+    if (!caller) return json({ error: 'Unauthorized' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
+
+    const admin = adminClient();
+    const { data: profile } = await admin.from('driver_profiles').select('stripe_connect_id').eq('user_id', caller.id).maybeSingle();
+    if (!profile) return json({ error: 'Only drivers have a payout account' }, 403);
+
+    const stripe = stripeClient();
+    let accountId: string | null = profile.stripe_connect_id;
+
+    if (parsed.data.action === 'link') {
+      accountId ??= await createAccount(stripe, admin, caller.id, caller.email);
+      const state = setupState(await stripe.accounts.retrieve(accountId));
+      if (state === 'ready' || state === 'verifying') {
+        return json({ url: (await stripe.accounts.createLoginLink(accountId)).url });
+      }
+      const origin = safeOrigin(req);
+      const link = await stripe.accountLinks.create({
+        account: accountId,
+        refresh_url: safeUrl(parsed.data.refreshUrl, `${origin}/payout-setup`),
+        return_url: safeUrl(parsed.data.returnUrl, `${origin}/payout-setup`),
+        type: 'account_onboarding',
       });
+      return json({ url: link.url });
     }
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    // Collect payments the phone never got to release, for example when it lost signal at drop-off.
+    const { data: unreleased } = await admin.from('jobs').select('id')
+      .eq('driver_id', caller.id).eq('status', 'completed').eq('earnings_status', 'pending').limit(20);
+    for (const job of unreleased ?? []) {
+      try { await releaseJobEarnings(stripe, admin, job.id); }
+      catch (e) { console.error('release retry failed', { jobId: job.id, message: (e as Error)?.message }); }
     }
 
-    const userId = claimsData.claims.sub as string;
-    const userEmail = claimsData.claims.email as string | undefined;
+    if (!accountId) return json({ state: 'not_started', bank: null, withdrawable: 0 });
 
-    let body: { driverId?: string; email?: string; returnUrl?: string; refreshUrl?: string } = {};
-    try {
-      body = await req.json();
-    } catch {
-      // body optional
-    }
+    const account = await stripe.accounts.retrieve(accountId);
+    const state = setupState(account);
+    if (account.capabilities?.transfers === 'active') await sendDriverTransfers(stripe, admin, caller.id, accountId);
+    await syncPayouts(stripe, admin, caller.id, accountId);
 
-    const driverId = body.driverId ?? userId;
-    const email = body.email ?? userEmail;
-
-    if (driverId !== userId) {
-      return new Response(JSON.stringify({ error: 'Forbidden' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (!email) {
-      return new Response(JSON.stringify({ error: 'Email is required' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const stripeKey = Deno.env.get('STRIPE_SECRET_KEY');
-    if (!stripeKey) {
-      return new Response(JSON.stringify({ error: 'Stripe is not configured' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const stripe = new Stripe(stripeKey, { apiVersion: '2024-11-20.acacia' });
-
-    const origin = safeOrigin(req);
-
-    const account = await stripe.accounts.create({
-      type: 'express',
-      email,
-      capabilities: {
-        transfers: { requested: true },
-        card_payments: { requested: true },
-      },
-      metadata: { driver_id: driverId },
+    const banks = account.external_accounts?.data ?? [];
+    const bank = banks.find((b) => b.default_for_currency) ?? banks[0];
+    return json({
+      state,
+      bank: bank ? { name: bank.object === 'bank_account' ? bank.bank_name ?? '' : bank.brand, last4: bank.last4 } : null,
+      withdrawable: state === 'ready' ? (await withdrawableCents(stripe, accountId)) / 100 : 0,
     });
-
-    const accountLink = await stripe.accountLinks.create({
-      account: account.id,
-      refresh_url: safeUrl(body.refreshUrl, `${origin}/driver?stripe=refresh`),
-      return_url: safeUrl(body.returnUrl, `${origin}/driver?stripe=success`),
-      type: 'account_onboarding',
-    });
-
-    return new Response(
-      JSON.stringify({
-        url: accountLink.url,
-        stripe_connect_id: account.id,
-        accountId: account.id,
-      }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
     console.error('stripe-connect error', err);
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ error: err instanceof Error ? err.message : 'Unknown error' }, 500);
   }
 });

@@ -81,7 +81,9 @@ const DriverDashboard = () => {
     }
   };
 
-  const [activeTab, setActiveTab] = useState("home");
+  // Stripe returns drivers to ?tab=wallet after payout setup.
+  const [activeTab, setActiveTab] = useState(() =>
+    new URLSearchParams(window.location.search).get("tab") === "wallet" ? "wallet" : "home");
   const [available, setAvailable] = useState<Job[]>([]);
   const [activeJob, setActiveJob] = useState<Job | null>(null);
   const [driverName, setDriverName] = useState<string | null>(null);
