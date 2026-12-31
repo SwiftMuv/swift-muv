@@ -1,0 +1,971 @@
+{
+  "meta": {
+    "name": "SwiftMuv",
+    "package": "@ws-slnslddbandr65fjiqam/c3150a8d-567e-4ea6-a580-59caaa19da0f",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/index.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "852079c5a12af6e9a46a6b5c96ee75796d4118d98289b72f6bca9de48115b9dc",
+      ".github/workflows/deployos-runner.yml": "8800870622f1d3674577cb5298acf35a",
+      ".gitignore": "d9566700e8535935d03c1583474d790c",
+      ".lovable/north-star/north-star.md": "cc86ef3b473fc9cafd0da34860c750fc",
+      ".lovable/plan/change-android-package-identifier-2026-10-04.md": "aea634ce610af967fe2ee39f685fe5ca",
+      ".lovable/plan/driver-availability-and-live-customer-trip-2026-09-25.md": "b53d770c8a45c4560645dc824f9d89cb",
+      ".lovable/plan/fix-map-container-has-no-size-on-native-android-2026-08-19.md": "badc1d01f4447dd003594ae9b67c060b",
+      ".lovable/plan/fix-the-iphone-booking-map-2026-11-04.md": "6bd1acb3cce1c77828b70ef4d1917220",
+      ".lovable/plan/rewrite-the-map-code-2026-08-25.md": "7d60d5e14b0bf1afc2f0d40af5c00352",
+      ".lovable/plan/stop-android-build-time-capacitor-sync-2026-09-23.md": "a460a89ede87b1ae1e4a34efeff7cbaf",
+      "AGENTS.md": "fb5b4070b535c3f976b5443433c21de4",
+      "README.md": "fa508fc350c92ad766b442b9e021641b",
+      "android/.gitignore": "3b32d4444aec69367c207fac5a7a7c21",
+      "android/app/.gitignore": "9b42dc175edf959773d592d02297bf8d",
+      "android/app/build.gradle": "4397dffd69864d8ef493f829203aff10",
+      "android/app/capacitor.build.gradle": "6bfa709222428c51e177988f73dd3dbc",
+      "android/app/proguard-rules.pro": "adf6f233b18261975991f1825834afc7",
+      "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java": "fbaf7cc870c663eb52dcf218531c439d",
+      "android/app/src/main/AndroidManifest.xml": "5b7df4313e55115aabe866ca3b129a92",
+      "android/app/src/main/java/com/swiftmuv/app/BookingMapThemePlugin.java": "2333b1857e320cbb126fa6ba8802e19c",
+      "android/app/src/main/java/com/swiftmuv/app/MainActivity.java": "6c13594d934e0df9182fc5ffc914b782",
+      "android/app/src/main/res/drawable-land-hdpi/splash.png": "f7a80786dd355bd39014e58027aa6e19",
+      "android/app/src/main/res/drawable-land-mdpi/splash.png": "acc976d4a36479233371a53021525c0c",
+      "android/app/src/main/res/drawable-land-xhdpi/splash.png": "b8c72969bc1f78aab71a76035360d4af",
+      "android/app/src/main/res/drawable-land-xxhdpi/splash.png": "f87e988387b07d843905f38b084929fb",
+      "android/app/src/main/res/drawable-land-xxxhdpi/splash.png": "055a69553b16b0bf5f72094a2e459fc7",
+      "android/app/src/main/res/drawable-port-hdpi/splash.png": "5eb10d16c81338abe8bbc033d49638a8",
+      "android/app/src/main/res/drawable-port-mdpi/splash.png": "d855a76a5070c8e6fcfd83a27549bdce",
+      "android/app/src/main/res/drawable-port-xhdpi/splash.png": "df100b2a36bdb98b711cca58941728de",
+      "android/app/src/main/res/drawable-port-xxhdpi/splash.png": "2c1b668364e815256f67b71dcdfa4d6e",
+      "android/app/src/main/res/drawable-port-xxxhdpi/splash.png": "b5b1b22b59abe686c1df0d74a423d034",
+      "android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml": "53a6c064d1f26ae56bf3803c51c7af2e",
+      "android/app/src/main/res/drawable/ic_launcher_background.xml": "04116413bdb242080a5cb731e7c192e5",
+      "android/app/src/main/res/drawable/ic_stat_trip.xml": "0e78fd89516c00b3cb45cec7a98845cd",
+      "android/app/src/main/res/drawable/splash.png": "acc976d4a36479233371a53021525c0c",
+      "android/app/src/main/res/layout/activity_main.xml": "e90567494113cdcc5c7375afaa5c5c6a",
+      "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": "af30ddd334f7d5c2249fd69c97c97044",
+      "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml": "af30ddd334f7d5c2249fd69c97c97044",
+      "android/app/src/main/res/mipmap-anydpi-v26/swiftmuv_launcher.xml": "af30ddd334f7d5c2249fd69c97c97044",
+      "android/app/src/main/res/mipmap-anydpi-v26/swiftmuv_launcher_round.xml": "af30ddd334f7d5c2249fd69c97c97044",
+      "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": "4107090f5a65e781b19427e95f73681a",
+      "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": "78540c2091a2f4385f4e04e2e8974586",
+      "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": "8127d03a78887bedbb74dc08bc024764",
+      "android/app/src/main/res/mipmap-hdpi/swiftmuv_launcher.png": "4107090f5a65e781b19427e95f73681a",
+      "android/app/src/main/res/mipmap-hdpi/swiftmuv_launcher_foreground.png": "78540c2091a2f4385f4e04e2e8974586",
+      "android/app/src/main/res/mipmap-hdpi/swiftmuv_launcher_round.png": "8127d03a78887bedbb74dc08bc024764",
+      "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": "8dbb6e1116ebe98e72b06f4c2df66828",
+      "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": "6faef68f76335913418e3cc1d6ec51ed",
+      "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": "2151cdf89130715b464a45d4a96ba2e3",
+      "android/app/src/main/res/mipmap-mdpi/swiftmuv_launcher.png": "8dbb6e1116ebe98e72b06f4c2df66828",
+      "android/app/src/main/res/mipmap-mdpi/swiftmuv_launcher_foreground.png": "6faef68f76335913418e3cc1d6ec51ed",
+      "android/app/src/main/res/mipmap-mdpi/swiftmuv_launcher_round.png": "2151cdf89130715b464a45d4a96ba2e3",
+      "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": "f5a6deaa60bfdbaa5b92fb4ac245b5e4",
+      "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": "e3490b99135a0874a367e2d0b13b2c0b",
+      "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": "e6d40cbd2d0d646d34a1ad1969976714",
+      "android/app/src/main/res/mipmap-xhdpi/swiftmuv_launcher.png": "f5a6deaa60bfdbaa5b92fb4ac245b5e4",
+      "android/app/src/main/res/mipmap-xhdpi/swiftmuv_launcher_foreground.png": "e3490b99135a0874a367e2d0b13b2c0b",
+      "android/app/src/main/res/mipmap-xhdpi/swiftmuv_launcher_round.png": "e6d40cbd2d0d646d34a1ad1969976714",
+      "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": "477b60b183af7764d1622316f714d207",
+      "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": "5d5fcc071d119809a95c058e3c94d16b",
+      "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": "776d5e40d32eaa0a0822d4a04ca0cfc6",
+      "android/app/src/main/res/mipmap-xxhdpi/swiftmuv_launcher.png": "477b60b183af7764d1622316f714d207",
+      "android/app/src/main/res/mipmap-xxhdpi/swiftmuv_launcher_foreground.png": "5d5fcc071d119809a95c058e3c94d16b",
+      "android/app/src/main/res/mipmap-xxhdpi/swiftmuv_launcher_round.png": "776d5e40d32eaa0a0822d4a04ca0cfc6",
+      "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": "8cf7a9e71ccc5f32c96071b713d69aaf",
+      "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": "63326d58999e37ab793ad051a6997e15",
+      "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": "be71a5aa6e6f87dd9e4a5cabde87b462",
+      "android/app/src/main/res/mipmap-xxxhdpi/swiftmuv_launcher.png": "8cf7a9e71ccc5f32c96071b713d69aaf",
+      "android/app/src/main/res/mipmap-xxxhdpi/swiftmuv_launcher_foreground.png": "63326d58999e37ab793ad051a6997e15",
+      "android/app/src/main/res/mipmap-xxxhdpi/swiftmuv_launcher_round.png": "be71a5aa6e6f87dd9e4a5cabde87b462",
+      "android/app/src/main/res/values/ic_launcher_background.xml": "8c0615e08772afa88902501e54fa8f75",
+      "android/app/src/main/res/values/strings.xml": "7808a8f090819002aadf0b0e7f83c6e2",
+      "android/app/src/main/res/values/styles.xml": "7927af21adb30d059dbcefd281e44df6",
+      "android/app/src/main/res/values/swiftmuv_colors.xml": "9d98f1189daa0408fb4220bb79bc76b0",
+      "android/app/src/main/res/xml/file_paths.xml": "7d26940811a3a4901e3ae59629b36242",
+      "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": "e91b4501c14da821682fa5c26a16d616",
+      "android/build.gradle": "682315a426653617c6a74fc12bef55b6",
+      "android/capacitor.settings.gradle": "d677a1dbcdef803ee455a1b627112882",
+      "android/gradle.properties": "c72e333f4953cdef60eb2919d2ce5694",
+      "android/gradle/wrapper/gradle-wrapper.jar": "15a2cd45cb049056c465b481d6eabb3c",
+      "android/gradle/wrapper/gradle-wrapper.properties": "b36518772e2fbdd2ea85192b1d327884",
+      "android/gradlew": "794669d78aef1dd5c7d889ef618b311a",
+      "android/gradlew.bat": "7dd1a1fde1043efef3d624e3cb720522",
+      "android/settings.gradle": "f6cd925b3f859e23c3d819fe2459e0e4",
+      "android/variables.gradle": "4b3fce8ea2a515a9d2e47e74757172ec",
+      "capacitor.config.ts": "07e987ad9aff08454705e0f5b1d4c49c",
+      "components.json": "a547944ace00dc5d5373aaca70a40bc4",
+      "drizzle.config.ts": "011f5bf89dcf3d5f2257ad47bad2245b",
+      "drizzle/migrations/0000_allow_user_roles_cascade_delete.sql": "e00500d1ede49d0dbec15946fa0feadf",
+      "drizzle/migrations/0001_add_location_fields_to_profiles.sql": "4bd90cfe28cd582819c4950bb8ae98f3",
+      "drizzle/migrations/0002_restrict_job_offers_to_approved_drivers.sql": "88f1cc6f7f442e35814a4974c71c096d",
+      "drizzle/migrations/0003_pin_email_function_search_paths.sql": "6bc9706890d84923b0d51b9af554e1b4",
+      "drizzle/migrations/0004_driver_registration_stages.sql": "6f42e2eb8ebf305dc65325d65d1cef84",
+      "drizzle/migrations/0005_driver_sees_customer_name.sql": "8aac05807aa0a479dec9883bef5579fd",
+      "drizzle/migrations/0006_driver_can_call_customer.sql": "5e8c7ae62412964666bb411fe0d39bf3",
+      "drizzle/migrations/0007_admin_weekly_move_summary.sql": "1ff1f636a9144f4cc1ccb0ef00a374e6",
+      "drizzle/migrations/meta/0000_snapshot.json": "1fa74372fff7790174c1f49b37e93b3f",
+      "drizzle/migrations/meta/0001_snapshot.json": "0fa994ddad3df566342b16673dfd8125",
+      "drizzle/migrations/meta/0002_snapshot.json": "862820851fcc4317d0421e4d42899b42",
+      "drizzle/migrations/meta/0003_snapshot.json": "2a0646498e0d91e24cf8c319602ef98a",
+      "drizzle/migrations/meta/0004_snapshot.json": "c46c50d824a1125637f8ff5b0a2bcb3a",
+      "drizzle/migrations/meta/0005_snapshot.json": "d7835a8036dc6e04bb5b6d90527116bf",
+      "drizzle/migrations/meta/0006_snapshot.json": "fb359e6139ead669163b870b8868bd69",
+      "drizzle/migrations/meta/0007_snapshot.json": "ab8055bbfbb3e621cadd51135c13329b",
+      "drizzle/migrations/meta/_journal.json": "94b1ca26460759e87d6300bbb00d23c1",
+      "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
+      "eslint.config.js": "31c0881fdd8500aa4d0aa963079713ae",
+      "index.html": "d40976c2df92ef6553679a73434a4101",
+      "ios-legacy/HOSTED-MAP.md": "4f309b7ad8242ca19562a836e530e5c4",
+      "ios-legacy/bun.lock": "d0345e9be325547bdc061515da2e047a",
+      "ios-legacy/capacitor.config.json": "0f149e593b6465e89be6e866a98151b4",
+      "ios-legacy/ios/.gitignore": "69c89789e7f8884ad5562bc7d3b0dde7",
+      "ios-legacy/ios/App/App.xcodeproj/project.pbxproj": "6f50aca2028e5841fb81554ffb4cc954",
+      "ios-legacy/ios/App/App.xcodeproj/project.xcworkspace/contents.xcworkspacedata": "e550fc54ed94f5788798ddced6e3f89e",
+      "ios-legacy/ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme": "4f1ca29d483ea408878997d4a49d4a60",
+      "ios-legacy/ios/App/App.xcworkspace/contents.xcworkspacedata": "64439602dc200f3357269a06e5dfd459",
+      "ios-legacy/ios/App/App.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist": "117105d2f2ee718eb485a07574a219b6",
+      "ios-legacy/ios/App/App/AppDelegate.swift": "3c3a0354f9b6d69efcdf0a39fdc0b257",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png": "0ac741c9e1701ee14dd05ea131f7cfd8",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json": "77875bfbce0205339b00d9224727c90d",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png": "14eba0bdf04c0b979ea83bc988f15a76",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-120.png": "68aa775400d5d2d84198bbcad4276426",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-152.png": "6583322e70fbf7280e445fa31abedcc7",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-167.png": "e841f98d6d2296a05d44145888595bbd",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-180.png": "a4c3b15a9ba75ae5ffec53957da87c27",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-20.png": "78cb111ea969127b518f2bfea1742ea8",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-29.png": "33bf2685894a3a18c0f070bfcac0ccf0",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-40.png": "b789ff98bc1f2b2fe4d0d277a8925c07",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-58.png": "647802939fe3b7b732714cdba28826ca",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-60.png": "93b0f873f61ce8423a2c3d7725cf7c81",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-76.png": "3e4582582e9aea98f967994832358e2c",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-80.png": "6cda98adbf1fca53b92f1907d064114e",
+      "ios-legacy/ios/App/App/Assets.xcassets/AppIcon.appiconset/icon-87.png": "d0b8a53ac5a157491bad608578643e3a",
+      "ios-legacy/ios/App/App/Assets.xcassets/Contents.json": "31cc68f34934a99c0b0c1bebde56309c",
+      "ios-legacy/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json": "1162e1cddd7ea769bcacdd1aa7b4ac72",
+      "ios-legacy/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png": "477ef57c3e69399ee49c3744634e0eef",
+      "ios-legacy/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png": "477ef57c3e69399ee49c3744634e0eef",
+      "ios-legacy/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png": "477ef57c3e69399ee49c3744634e0eef",
+      "ios-legacy/ios/App/App/Base.lproj/LaunchScreen.storyboard": "5d11af4a0b01a8b581983f257b20d8ee",
+      "ios-legacy/ios/App/App/Base.lproj/Main.storyboard": "6c57c4610eefae7a0c82635a2b17251a",
+      "ios-legacy/ios/App/App/Info.plist": "e6b65c3abeadc06cc2f3c460c6c60c05",
+      "ios-legacy/ios/App/Podfile": "84e428ce2646a6ddf91212a04f56d03c",
+      "ios-legacy/package.json": "83571c9882602377a1137288670646c9",
+      "ios-legacy/stubs/google-maps.ts": "fa0ff8c641a9f3ca89258f9a5b06a0d0",
+      "ios-legacy/vite.config.ts": "e98b87132857f70fd387981df96227f6",
+      "package.json": "5b7e031013d869555c7c31577addb2f1",
+      "postcss.config.js": "f1fc5a973a94cb366284b9b486e72074",
+      "public/favicon.png": "af11e2eed81488124321b06c149852e2",
+      "public/placeholder.svg": "b501d7dff3280ac829c321fe854d99d0",
+      "public/robots.txt": "f9dff89adf98833e676de2205921996a",
+      "public/swiftmuv-location-sharing.mp4": "f329be1a11567bee4e4e1a00914b6fcd",
+      "public/swiftmuv-logo.png": "4c924237849728d5022f9b81ee1cfb06",
+      "roadmap.md": "ae6492270dc76c030d0c70c9b56a190f",
+      "src/App.css": "3061aee6b63300763d91be8ff5432a42",
+      "src/App.tsx": "459c402168c9ac22c4d5a0c27e8e6dac",
+      "src/assets/business-delivery-receipt.webp.asset.json": "64d8f8611f31111f4e416c136c8e8dd3",
+      "src/assets/customer-vehicle-1.jpg": "2ce90d9436bfc62fab97125a2defe3e0",
+      "src/assets/customer-vehicle-10.jpg": "abc03da4baee45b5533b99a529717b97",
+      "src/assets/customer-vehicle-2.jpg": "6c4a35d727b7b3544cbdab23c4412cfe",
+      "src/assets/customer-vehicle-3.jpg": "f2ec4eb6df3e9524a80f17ceac18c720",
+      "src/assets/customer-vehicle-4.jpg": "1f4727f44914978fd4fd175b4b995705",
+      "src/assets/customer-vehicle-5.jpg": "53aedcaf272a504c0427d498f21aa7e8",
+      "src/assets/customer-vehicle-6.jpg": "5234f7f661c9006c9b525da0a2dd86d5",
+      "src/assets/customer-vehicle-7.jpg": "1dabc71c1972efeaa0c0a5f689d38281",
+      "src/assets/customer-vehicle-8.jpg": "05ab4ff9331a808f8fd8aa5180c81e52",
+      "src/assets/customer-vehicle-9.jpg": "f2b2d165ccb798c62134bc11d33e16f0",
+      "src/assets/driver-greeting-customer.webp.asset.json": "511b75213a6e1e07b62b71cbf809b310",
+      "src/assets/driver-ready-to-go.webp.asset.json": "701208b759e0a663dd662bcc5aa21001",
+      "src/assets/drivers-loading-sofa.webp.asset.json": "4bc2e68051a244e76b97903fdf85f328",
+      "src/assets/friendly-moving-drivers.jpg.asset.json": "dd4171c8284a4ae2979f02721b264fbb",
+      "src/assets/furniture-delivered-home.webp.asset.json": "5a3c43be1b620a26f25ba6423dcc50d1",
+      "src/assets/furniture-store-delivery.webp.asset.json": "fe7757fef0c495a3b57558bc8e8bae5c",
+      "src/assets/happy-moving-customers.jpg.asset.json": "bed91f9fe57c8be11bdfe62660b00785",
+      "src/assets/home-hero-wallpaper.jpg": "ac19a942352ccbd0e13cce08c7fa9fa7",
+      "src/assets/independent-pickup-driver.webp.asset.json": "1f9e62c44a03514b3739a94c880e65a5",
+      "src/assets/moving-day-background.webp.asset.json": "ba05290f54eef0afe29ba848d593f99f",
+      "src/assets/office-moving-team.webp.asset.json": "2a623280c3ccc7f0d836ca73d066e137",
+      "src/assets/planning-a-move.webp.asset.json": "c9f297b5df5ec645d47163f92b04aa41",
+      "src/assets/swiftmuv-logo-nl2.png.asset.json": "9b659eea848d8c5dea388d7833deaa09",
+      "src/assets/swiftmuv-logo.png": "4c924237849728d5022f9b81ee1cfb06",
+      "src/assets/swiftmuv-logo.png.asset.json": "33328f6e5800f67557e69e8e42fbcb9b",
+      "src/assets/vehicles/box-truck.png": "6326e24a124b4caad53ad63104f23fee",
+      "src/assets/vehicles/box-truck.svg": "d89595f035f900a10f52d4622e550069",
+      "src/assets/vehicles/cargo-van.png": "08a8fe06416bf4626d5aefda6be4c598",
+      "src/assets/vehicles/moving-truck.png": "677e94ee79f730ee28ab736cf6a293ee",
+      "src/assets/vehicles/other.svg": "d65a9cb8d16d78ce0197ce7c6a0df342",
+      "src/assets/vehicles/pickup.png": "c20db53229845c0bd3bc571de599fa06",
+      "src/assets/vehicles/pickup.svg": "1331996a29a41c87aec28bde30c9a985",
+      "src/assets/vehicles/suv.png": "8c2291f847c03b321de7beac82b92e8d",
+      "src/assets/vehicles/suv.svg": "5a4b5753640cf5184595ef3a084d1022",
+      "src/assets/vehicles/van.svg": "0a457227dc2ad8781d30e4a35ce8daae",
+      "src/components/AppBootstrap.tsx": "5a22a5b67609ba971039aa79c79d2f57",
+      "src/components/AppErrorBoundary.tsx": "4d91c421d65485469ec2bf2eb12b7228",
+      "src/components/AuthBootGate.tsx": "d85ae62c1c3389b22de4295e7233ca6b",
+      "src/components/DriverReviews.tsx": "6a90a9a49adb91faecbe79c937b30a4e",
+      "src/components/EntryRedirect.tsx": "b4a5cc0f5d24819225f8792e4c1365f3",
+      "src/components/IdleLogout.tsx": "2b1747c7f12cf97a84dc4ea16984aad2",
+      "src/components/LangCurrencySettings.tsx": "9b92ea0e9694ae574a2d9e3c12736f0d",
+      "src/components/LocationFields.tsx": "8186e9b3f11190a13ebbe4589621b81e",
+      "src/components/NavLink.tsx": "8f7c178b4776787e58e1011855ca28f6",
+      "src/components/NotificationBell.tsx": "8e97b3aa23e8c424c745c6cdb3904c5d",
+      "src/components/ProtectedRoute.tsx": "6c624d3be0510c3a7e71cfe3006fe90f",
+      "src/components/TermsAgreementModal.tsx": "2123ef98aedda94183bd9ddca40ff036",
+      "src/components/TripCompleteListener.tsx": "a172670459698e2dde87be16715aa2fc",
+      "src/components/admin/AdminDriverDocuments.tsx": "51864a78ed1927a8ae694fd8fdcacbff",
+      "src/components/admin/AdminPricingSettings.tsx": "94fc5ec43cd6df08287c5928f65fa75c",
+      "src/components/admin/AdminPromoCodes.tsx": "13ae990651a1a8084fb0938384f24e57",
+      "src/components/booking/AddressInput.tsx": "5466f1257bcebf91e5dd969fe012dd3d",
+      "src/components/booking/InventoryPicker.tsx": "d308a86056ed2aefba42038a88b816cf",
+      "src/components/booking/ItemsPicker.tsx": "5b141e1b519c2790f4f8c01719287216",
+      "src/components/booking/MoveSizeSelector.tsx": "0f0ab5d8a5ceb092c8d94d3e9f56c16b",
+      "src/components/booking/PlacesAutocomplete.tsx": "d51fec56044b726310cdf45f73ff6877",
+      "src/components/booking/PriceQuote.tsx": "c89afe9795761bf5500f791120f1d812",
+      "src/components/booking/PricingCalculator.tsx": "431d55c16ebc2860367ac8f641adca03",
+      "src/components/booking/StripeCheckoutModal.tsx": "6845dc9fcb3ccd2887acc00dc7f27c7d",
+      "src/components/booking/VehicleCategoryPicker.tsx": "7d7938991365c581075b0173f2aedc93",
+      "src/components/customer/ActiveTripCard.tsx": "4dc35c085d95baf2e3a6fc39c633e43e",
+      "src/components/customer/BookNewMoveForm.tsx": "7dfd2a80735945ea63f2890580cb787a",
+      "src/components/customer/CustomerAccountScreen.tsx": "8b5a5f3ca27616216efabe47c94446ec",
+      "src/components/customer/CustomerBottomNav.tsx": "c6b9ce2c5316c66e4412be3999604a3d",
+      "src/components/customer/CustomerHomeScreen.tsx": "7eced628fb3f42f4d7aa4c4c21b71449",
+      "src/components/customer/DriverInfoCard.tsx": "3e4991d5b8169ff9c5747e80827dd9bd",
+      "src/components/customer/DriverInfoForBooking.tsx": "0c553042f3447b81baa4810fdfd974fd",
+      "src/components/customer/DriverReviewsForBooking.tsx": "36cbfc904042c8f2e956937fe732a39c",
+      "src/components/customer/NativeBookingMap.tsx": "880db279bf85c71d1d84d4ad52bc8fe6",
+      "src/components/customer/PromoCodeInput.tsx": "b04a3d2895ffd505a11558c40c0513de",
+      "src/components/customer/RatingModal.tsx": "e5a71aec153ff45a93f114e4995b6458",
+      "src/components/customer/ReferralCard.tsx": "bdb795dfccb58e763a246572c513175f",
+      "src/components/customer/UberBookingScreen.tsx": "6140224ccc120881b2e4f3f3a1497c46",
+      "src/components/customer/isNativeAndroid.test.ts": "d081fd08c80451fc4e81d23816a0ebe9",
+      "src/components/driver/ActiveJobSheet.requirement.test.tsx": "3054f3d4d7702664537c40ffa2f142e9",
+      "src/components/driver/ActiveJobSheet.tsx": "8dd85fc800bcaf6ca65b9a7bfa793fde",
+      "src/components/driver/AppFeedbackScreen.tsx": "cfc4e92a282e7e46a89868775a954d70",
+      "src/components/driver/BankDetailsForm.tsx": "6abaaf6544b50030d5ea4804e8597713",
+      "src/components/driver/BottomNav.tsx": "9bc96b51d9ad49cbf5566266329a2282",
+      "src/components/driver/DriverHeader.tsx": "0e9c9cde090ff5323a33b3644fffb392",
+      "src/components/driver/DriverJobsTabs.tsx": "317fea83364de1556c5383df8a033658",
+      "src/components/driver/DriverStats.tsx": "be54afeec196314b0c8977081dc270ff",
+      "src/components/driver/DriverStripeConnect.tsx": "ccd5a3159039adf3d097b49754fad34f",
+      "src/components/driver/HistoryScreen.tsx": "81b955b976431f4c0f8fddee6b7375e7",
+      "src/components/driver/IncomingJobModal.tsx": "5cf4e702537505deef35f49c9ef17526",
+      "src/components/driver/JobCard.tsx": "f7f8f901bc9fcce977e37869bff25770",
+      "src/components/driver/ProfileScreen.tsx": "16138d109ecb5d3a8c60cd8f4a5fbae0",
+      "src/components/driver/WalletScreen.tsx": "19da6eb97877a896980ffbbc707ab53c",
+      "src/components/maps/GoogleRouteMap.tsx": "d0dfe86f8b5d0195ca10fffb21270906",
+      "src/components/maps/HostedIosMap.tsx": "195b0e8794c2da0a269f50163817263c",
+      "src/components/maps/IosRouteMap.tsx": "412a8b0c9185c9e099c9d16f4bc8cdbb",
+      "src/components/shared/JobChatSheet.tsx": "cb036c5f8aeffbd4d5606b04d11c016c",
+      "src/components/site/PlayBadge.tsx": "813630fea7703a081878a23673243841",
+      "src/components/site/PublicLayout.tsx": "6d476f2aa0243cd04670a5f01ae3cce1",
+      "src/components/tracking/DriverTrackingMap.tsx": "d93c597bb90d15f0901a4c3c41c42a4c",
+      "src/components/tracking/LiveTripMap.requirement.test.tsx": "b7a1dcd26ed33a0b9e496759e0ed6de0",
+      "src/components/tracking/LiveTripMap.tsx": "8cc04072b4a28d9ed3e78323b7de69b3",
+      "src/components/tracking/StatusTimeline.tsx": "82cd4eb8c53e7236d6640b88f92f2635",
+      "src/components/ui/accordion.tsx": "f9ebb6ee913b44e5f3e06fe1d9679784",
+      "src/components/ui/alert-dialog.tsx": "2ee6c5e5e070315114319bc060d17a52",
+      "src/components/ui/alert.tsx": "354d0206f924d48bcebbb023c3940a6b",
+      "src/components/ui/aspect-ratio.tsx": "c5c364545e1b25a94e9e752cd67ad048",
+      "src/components/ui/avatar.tsx": "53921dca0903c74cd72fada89388d9f8",
+      "src/components/ui/badge.tsx": "8db4e6d330f88f4041f81e7cde43782b",
+      "src/components/ui/breadcrumb.tsx": "c200fc41e9b214ebb6ccd19a300c42c5",
+      "src/components/ui/button.tsx": "f4938c9c206ef55ba4ca4edc85a8a548",
+      "src/components/ui/calendar.tsx": "1da7a387f28cdb11722da319c0295a6c",
+      "src/components/ui/card.tsx": "202402023747c80d975f48b906e6eb1b",
+      "src/components/ui/carousel.tsx": "63a7442a3088b58113c8a8cfc1defe26",
+      "src/components/ui/chart.tsx": "29cfd7470f3197deccd58b2b4f00fbae",
+      "src/components/ui/checkbox.tsx": "cb12d2f3410761f7a678add95c90ac5d",
+      "src/components/ui/collapsible.tsx": "934b00582dae08af749fb55469081de6",
+      "src/components/ui/command.tsx": "e911f182b4136a63c601c3fc48b2e9c7",
+      "src/components/ui/context-menu.tsx": "9b8e8efdf0456cd542e32d341b071cac",
+      "src/components/ui/dialog.tsx": "fc3a9626ba52435552c93ac3a74374ec",
+      "src/components/ui/drawer.tsx": "05e2b536fe11649e9b4c6e73678e32a6",
+      "src/components/ui/dropdown-menu.tsx": "60e7104b37bb7d266153f42b93c91716",
+      "src/components/ui/form.tsx": "4bb820d59aad3ee5bc78097596298ace",
+      "src/components/ui/hover-card.tsx": "f77f80ed64ff8f3549e5d7e9d837e08e",
+      "src/components/ui/input-otp.tsx": "3fb5994635434d5168bee869689fc2aa",
+      "src/components/ui/input.tsx": "b8279d768c2a1ce78a05a369a0502877",
+      "src/components/ui/label.tsx": "cd2b2255bbe519cb0865dfeaa6615797",
+      "src/components/ui/menubar.tsx": "163c3fa58a2b4ea2caa00166f4d862c7",
+      "src/components/ui/navigation-menu.tsx": "77e94b0c299d10c3763d2755bf556916",
+      "src/components/ui/pagination.tsx": "a3ced9f9b19826b467d788b1bf01746f",
+      "src/components/ui/popover.tsx": "9849df440a6296d1276cf457d304cfd1",
+      "src/components/ui/progress.tsx": "9a8b05beca19e008a562a10e489f5968",
+      "src/components/ui/radio-group.tsx": "3773798b5b2f334a5db0dc9c8d06f1b8",
+      "src/components/ui/resizable.tsx": "ec681e92cbe705b5571ded11b5227a2a",
+      "src/components/ui/scroll-area.tsx": "cfbc224001af0e6daba676de225a2a47",
+      "src/components/ui/select.tsx": "bbce346caca22c1087b24343a5474a79",
+      "src/components/ui/separator.tsx": "ed1101f185e9dc801712593e3330a75d",
+      "src/components/ui/sheet.tsx": "3660be09e2e40467a22fd46b354c1b50",
+      "src/components/ui/sidebar.tsx": "9eab1256b1ffe3f1336eebfd07b319c9",
+      "src/components/ui/skeleton.tsx": "c55f76f4faa1d6e888dbc51d41eaa586",
+      "src/components/ui/slider.tsx": "e3bf7b6116ddbdbe8c7b3597d07daee0",
+      "src/components/ui/sonner.tsx": "88644703cc00886c56e0e3b7df0e21d8",
+      "src/components/ui/switch.tsx": "eccd8c41c46e782eaaa1f8be0111e089",
+      "src/components/ui/table.tsx": "d0ff87c4734c23839337811378ad07df",
+      "src/components/ui/tabs.tsx": "26b15e1ffce0f831be4da95b8f8a43df",
+      "src/components/ui/textarea.tsx": "29ab470ee59e9da5070d4fba251bce81",
+      "src/components/ui/toast.tsx": "7c08b5cb6026058514672a4ebc53847e",
+      "src/components/ui/toaster.tsx": "1903846ab268620de6356ef667e3fa21",
+      "src/components/ui/toggle-group.tsx": "e82bf234e3877ad708ea3d1dba614def",
+      "src/components/ui/toggle.tsx": "ff7a7deebff23c3488e79ad72ee47e4b",
+      "src/components/ui/tooltip.tsx": "d7e923341b9e91d77db45ba5f2fa0cf9",
+      "src/components/ui/use-toast.ts": "4f094014a1315ca1081cbdc7f78d55cc",
+      "src/contexts/AuthContext.test.tsx": "d097505669101bfdd94c33a69b4b8a82",
+      "src/contexts/AuthContext.tsx": "f174f3a63be1c1203eb500ce770b739f",
+      "src/contexts/I18nContext.tsx": "d0c56771e264fd9b1e0713c423e0c818",
+      "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
+      "src/hooks/use-toast.ts": "e706bc004c87e17db559a113637eddea",
+      "src/hooks/useAssignedDriver.ts": "349cd8ec643206df4c47340c5348f210",
+      "src/hooks/useBookingLocationBroadcast.ts": "b330182bccf0abe94537c04ec35ad7f6",
+      "src/hooks/useDriverGeolocation.ts": "62907c4b0a3bb30a834dfcbf4b63506a",
+      "src/hooks/useDriverStatusUpdates.ts": "a709127770dcd274145efd26a26e2762",
+      "src/hooks/useGoogleMaps.requirement.test.ts": "95f0a7e9da475124b22e119142fd1ee8",
+      "src/hooks/useGoogleMaps.ts": "10ff1769821833a0503132ae02f237cf",
+      "src/hooks/useLiveDriverLocation.ts": "894fe0b2ae134b5c7b2d861602c9a0b5",
+      "src/hooks/usePushNotifications.ts": "73a200e5676b86a455431fb2218e3761",
+      "src/hooks/useVehicleCategories.ts": "6e4e4154d481a2040c33617040fb8b24",
+      "src/hooks/useVoiceGuidance.ts": "e9ef5faf0bf9de72d4006ccd0e5fe971",
+      "src/i18n/auth.ts": "4c609a66fa6b2cbdbaa2533bd0c0d349",
+      "src/i18n/booking.ts": "a072af9ae8cdb25dd47834813d3803c8",
+      "src/i18n/core.ts": "3ece7a407a3fd64898d260a5fe71682c",
+      "src/i18n/customer.ts": "052f8f8735dab4df692511719c38484c",
+      "src/i18n/driver.ts": "c3565bec295834770c3882a4bdb81c16",
+      "src/index.css": "3c72811a89347b75b67729ae20f54c2a",
+      "src/integrations/supabase/client.ts": "ea731aa7f857b1b89542717c662d05c0",
+      "src/integrations/supabase/previewAuthStorage.ts": "7cdafad5272902b4d6c93a03ff5e7f6d",
+      "src/integrations/supabase/types.ts": "a0a51cb25b7680a067c7a976a24e0f2c",
+      "src/lib/authRedirect.ts": "df4d23e269577e2ab59a87ada31fbee4",
+      "src/lib/booking.ts": "04c871f0b53c6fbba1ebedce9b12fde6",
+      "src/lib/bookingTiles.ts": "b9b5a4082b7f9f6b94101275430f84ea",
+      "src/lib/buildVersion.ts": "620497b9d4aa9bf840cdf1adaae14d27",
+      "src/lib/checkoutRedirect.ts": "0be7c3afbebde3c72bfc4fc28e8aa67b",
+      "src/lib/currentPickup.test.ts": "8fb46a92b01b87d2bc0674d64f3f17cd",
+      "src/lib/currentPickup.ts": "a2da37e44306814afb0eaae2b30d5947",
+      "src/lib/driverSignupSteps.ts": "ccfce0be83e05cbfd65fb98bdc58f67c",
+      "src/lib/hostedMapProtocol.test.ts": "a8210c84d0ea00f1e41584817e86f84e",
+      "src/lib/hostedMapProtocol.ts": "98f89ca69b15922412f89acc1fb65969",
+      "src/lib/liveTrip.ts": "41acf5414a5d9867b60c18d2d87f5427",
+      "src/lib/locationPermission.ts": "c061d17b29fcc2639ca9cb0012c019ad",
+      "src/lib/mapCore.ts": "6fb19d2daf08597afe953b8b8799d4c4",
+      "src/lib/movingEngine.ts": "99fb2d2b52b4a35d9fec04aa4ada0079",
+      "src/lib/nativeMapTheme.test.ts": "2b470451efc89512dc40c8b634ab09d5",
+      "src/lib/nativeMapTheme.ts": "8137fb40902f57fdaf314f2948cb31e1",
+      "src/lib/phoneNotify.ts": "8e93bddddfe5121eec56e0da2824e177",
+      "src/lib/pricingConfig.ts": "95612a52171d41530b555a2cbd0e93cb",
+      "src/lib/quotePrefill.ts": "520e8431e410d860f10bd96c5de74e6f",
+      "src/lib/recoverySession.ts": "ab436b6a713c4b69863e8731314b6803",
+      "src/lib/shareTripPosition.ts": "ae1b6b80598fa93b2c67ac76f36e33b7",
+      "src/lib/siteCopy.ts": "6fcaf2e25eda8b52d803a8d52f656733",
+      "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/lib/vehicleIcons.ts": "b0618c58eb4d3533f1941f15d0271ca9",
+      "src/lib/vehicleImages.ts": "d0ad9c8d2e276ca826e34b67fa6bc5ba",
+      "src/lib/vehicleMotion.ts": "fbe60a5020e6a65810acead377c973db",
+      "src/lib/watchPosition.ts": "27397c2accd51bf496ad5e543126d38f",
+      "src/main.tsx": "c13d920cb941f0ace345c14e22bfb460",
+      "src/pages/About.tsx": "80d48e9668913203a1ec86dc18544453",
+      "src/pages/AccountDeletion.tsx": "2141cd1bbba78f620d0580c296160d28",
+      "src/pages/AdminDashboard.requirement.test.tsx": "ce60de39d2c5f47558bf652b943c81fa",
+      "src/pages/AdminDashboard.tsx": "5c0a445fc3d34e958e550616077c4e49",
+      "src/pages/BookingConfirmation.test.tsx": "59dcd00166010ed80aa6eb4f745bd4f3",
+      "src/pages/BookingConfirmation.tsx": "e537628ebd1167c89ef2a35d7c88d5b4",
+      "src/pages/BookingPage.tsx": "1fe61e9e29955ae6c0ff7530e61bdad7",
+      "src/pages/CustomerDashboard.tsx": "cb9c78aa163c60ef3d2095c3071ccb8f",
+      "src/pages/CustomerLogin.tsx": "a511776a7110bcf9912025b884d93666",
+      "src/pages/DriverDashboard.requirement.test.tsx": "a081dd43ba2992e8e069e095e3831e97",
+      "src/pages/DriverDashboard.tsx": "f6fb34b6a86459ed709a8a611d2c3cab",
+      "src/pages/DriverLogin.requirement.test.tsx": "0aed660fc2ec11b409ff0d477e1d7a0b",
+      "src/pages/DriverLogin.tsx": "c3bf19638d6b38d087f18f810f85fa2e",
+      "src/pages/HostedMap.tsx": "23a7e45da829bf9985cb0a74a8b61eb7",
+      "src/pages/Index.tsx": "7bfdce8429642ec0c2eaa2ae8c09c7f8",
+      "src/pages/NotFound.tsx": "1977998f5f2f171a06504412ed94361f",
+      "src/pages/PrivacyPolicy.tsx": "a7396142f1e83c7d384eca193841bfe3",
+      "src/pages/Receipt.tsx": "0f0691cfae2853635af52b7f5491c989",
+      "src/pages/ResetPassword.requirement.test.tsx": "d7a116af5565ec2c409c1f800a367d6a",
+      "src/pages/ResetPassword.tsx": "b2034429f2ac9013a32ab4997dc03314",
+      "src/pages/Terms.tsx": "82ab6cc501d0beb29ba958aa20e5b7f8",
+      "src/pages/TermsOfService.tsx": "18a76c1e69879b7791de389acf1282b7",
+      "src/pages/site/Business.tsx": "e5e910be6121649a9e1980cc071e72bc",
+      "src/pages/site/Contact.tsx": "037182ab0a9c38db6be46aa7456a028d",
+      "src/pages/site/Drivers.tsx": "f4790e4a12a815761bcd5c41ccc873f6",
+      "src/pages/site/Faq.tsx": "e78a4f745da498d5a8039d40cf17c1e2",
+      "src/pages/site/Home.requirement.test.tsx": "9f2016a4919b6093308df98948da6a9a",
+      "src/pages/site/Home.tsx": "b54333a551b2d20a12e2735fea9f483f",
+      "src/pages/site/HowItWorks.tsx": "1089735e23be38aaecad5aff4cb8b63a",
+      "src/test/adminWeeklySummary.requirement.test.ts": "fa167d0e7017464974709740577cd81b",
+      "src/test/db.ts": "1cfca8ad97a733be6ae67a65fccd7a7d",
+      "src/test/default-grants.sql": "f7686a533377eb0ebbcd5f89a730d9df",
+      "src/test/driverApproval.requirement.test.ts": "c404e27888feceb47beb5ac7e0670836",
+      "src/test/driverCustomerContact.requirement.test.ts": "880c1c64a9c505196a2023efd0913fa4",
+      "src/test/example.test.ts": "f7aec10728902324d57cf05ee8a8e57e",
+      "src/test/iosCompatibility.test.ts": "570d49681b53be4e5a3d7dab7037102a",
+      "src/test/iosStyles.test.ts": "181e60122ff094b0c68c6fd16d282262",
+      "src/test/screenAwake.requirement.test.ts": "d81acef38ebc9a12f3580e2525b35820",
+      "src/test/setup.ts": "64ca958a723677c08e4f03728c7a04c8",
+      "src/vite-env.d.ts": "512a150bb8d0bd7879637b7b636ed95e",
+      "supabase/config.toml": "d57c07838c435387b20c631f4841ac49",
+      "supabase/functions/_shared/email-templates/email-change.tsx": "ce181641647342f18e3b75e38dc3e23a",
+      "supabase/functions/_shared/email-templates/invite.tsx": "e4a3260012c6ec4743d11991e7c997ea",
+      "supabase/functions/_shared/email-templates/magic-link.tsx": "9a0c0eb04dedcefa38f7419292a5287a",
+      "supabase/functions/_shared/email-templates/reauthentication.tsx": "599844f1a274c323a140b47bd6dd6bde",
+      "supabase/functions/_shared/email-templates/recovery.tsx": "b49b668638095f29e497543ecac48539",
+      "supabase/functions/_shared/email-templates/signup.tsx": "e3c209a55b352701a0e55e53f32db0ba",
+      "supabase/functions/_shared/pricing.ts": "3f635f0e50d4651d9d87e98bdfa33efe",
+      "supabase/functions/auth-email-hook/deno.json": "49c76feeb30a2d17f086296c45c282d4",
+      "supabase/functions/auth-email-hook/index.ts": "486ea68d7dfc48c5bc21ab7910842104",
+      "supabase/functions/calculate-distance/index.ts": "bc8ae267a03b2422b1cdd98a733073a4",
+      "supabase/functions/cancel-booking/index.ts": "407342ee762ce15bdb5fdcd3342b5bc0",
+      "supabase/functions/confirm-checkout/index.ts": "a12253acc981fb9f4351e8d2a5fb1d16",
+      "supabase/functions/driver-cancel-job/index.ts": "44cffff36606ecd8de2e645b9c2d20f5",
+      "supabase/functions/driver-withdraw/index.ts": "c4533f37bbc05a07fc7df0ff72b75ad1",
+      "supabase/functions/places-autocomplete/index.ts": "474085cf8855ff45a0bd1f5f15586754",
+      "supabase/functions/process-email-queue/deno.json": "99914b932bd37a50b983c5e7c90ae93b",
+      "supabase/functions/process-email-queue/index.ts": "82ecc058f76cc78d48b6fddad325e156",
+      "supabase/functions/release-earnings/index.ts": "185c4c6873b954099db3080288825672",
+      "supabase/functions/reverse-geocode/index.ts": "f497cb04e8d895f8f8d78525ea00f4e5",
+      "supabase/functions/send-push/index.ts": "1bcf90fd970dd20406e3886d73e70449",
+      "supabase/functions/stripe-connect/index.ts": "c90d24fcae9cd249b79dfdba866a01c7",
+      "supabase/functions/stripe-webhook/index.ts": "41a4f978787b88ab5471dc74c3c8a62a",
+      "supabase/functions/stripe_checkout/index.ts": "610d208af4fb299d7912d4b41a4f3e96",
+      "supabase/functions/tip-driver/index.ts": "72a01c4b0268c03ca4ff2a973c807e74",
+      "supabase/migrations/20260413163151_b2b710b2-788e-4ed8-a2ab-887db5cf1819.sql": "96f9f68505544b298d969bdbccedba09",
+      "supabase/migrations/20260413163746_f5381135-0001-495d-bbf7-0b3e6a9e9df9.sql": "8595da8ebc0431348ff05300bfbd88fe",
+      "supabase/migrations/20260516123903_9f0c60ba-0c50-41ad-a36d-11752cde81e1.sql": "fbbcec960ce79a5400aed8efba164f10",
+      "supabase/migrations/20260516142016_db39557c-01c5-4c01-836d-a49c6dd5cdb6.sql": "3cbdd054ea530c751e3e734950e1f4e9",
+      "supabase/migrations/20260516142416_ce529d35-fac8-480b-9282-a2befda86456.sql": "d8559beac638ecfe895e5f04a6869630",
+      "supabase/migrations/20260516143732_7e6f0acf-fd6e-4161-98f4-6b73e3c477c6.sql": "82f593ab752e884e93cfcf970ea68413",
+      "supabase/migrations/20260516191220_9d14e4cb-410a-4eaa-9d78-5695ffa66876.sql": "f52c0c7502ec2eeba61ca26ac0d36ce4",
+      "supabase/migrations/20260516192418_269010d2-97af-4436-a612-0c6cc6095b61.sql": "f368fd496c0abdd597c338a54b650150",
+      "supabase/migrations/20260516224213_53754c6d-24f6-46ec-8b41-e113e27380d7.sql": "aa96513e20bd32c0c0efaea5ac40e504",
+      "supabase/migrations/20260519170611_af193c34-20ad-49f7-898a-66347db8839e.sql": "c78f6fec1c6cc5813e1e8ac63c0733b3",
+      "supabase/migrations/20260523124532_991d5464-c418-4034-9710-09ceae6ea937.sql": "d6aef3ab02d9fa2c8b6778dce214252f",
+      "supabase/migrations/20260523124637_278a1b5d-b5cc-4225-b78a-bb69305d17c7.sql": "6f92ecd18050c91714e276a7b20fa14a",
+      "supabase/migrations/20260523152702_81a97111-edce-448b-a806-f4e7257736ae.sql": "85807c4eb4f28c2be97245e84456aaa3",
+      "supabase/migrations/20260523152806_e546b154-6c89-486e-99ed-022bd1e98b3f.sql": "389f69b8198a788b44f8de1a6ba68eff",
+      "supabase/migrations/20260524121756_b4fa006e-9b64-4fdf-a972-1fe02cbac7dc.sql": "cb8b9695c9bccbb09c3410948c90f505",
+      "supabase/migrations/20260525075114_2d132d5a-1b3e-47b3-8ffe-d7f19f15a5a2.sql": "627bbd664c1eaa7933f543fadd3aaf28",
+      "supabase/migrations/20260525082434_d77df3b4-6f93-4823-ba73-3cbbca77e1cb.sql": "c1a658951e71ed4d8ceeb99598be8b4d",
+      "supabase/migrations/20260526123604_153c67ce-c27e-4840-b561-e32a8e0f71d3.sql": "9cdd5a607d7ed0e37d708aa91ef210f8",
+      "supabase/migrations/20260527221352_291cbf2b-a10d-4b7c-acab-eb7d1ccfa86b.sql": "74bb94946b3ce42fc918c05913324759",
+      "supabase/migrations/20260527222025_4ce3a833-4788-4057-8f21-8cb6b431c93a.sql": "b17d2f04eb22265e81ec9589de64b0fe",
+      "supabase/migrations/20260527224258_email_infra.sql": "5ce1ca4ea4c5b2e918f0edc06322beba",
+      "supabase/migrations/20260528074156_c5e4e50a-376a-4d7f-818d-23675aba658e.sql": "b0e7e2088c0255fe1177aa429241a6da",
+      "supabase/migrations/20260528222448_69badb95-bec3-4fd3-bd34-0b1ff54f9e62.sql": "ba42a678c1d52ccd6fdf59960aede15c",
+      "supabase/migrations/20260531140415_44216bac-c365-43be-8785-48171d32f243.sql": "340498ce5e88447e886d0dc8c955e3d4",
+      "supabase/migrations/20260603114808_f84267e0-2280-40e1-9bb5-278f22cb7893.sql": "39a81eb6594c374374219b7fe2cd72f4",
+      "supabase/migrations/20260603175819_8e4bbbc5-25b2-4c11-adaa-d3d36d3bff3a.sql": "381f33daa201d0c0baeeb8eb21be250e",
+      "supabase/migrations/20260603175845_1088782f-2fbb-4e50-a3aa-672ebd5d3aba.sql": "1b4d1e64370595006ae3bdd7df008d91",
+      "supabase/migrations/20260604213314_b1ef23de-db00-459b-9dd9-00fc329ec3bf.sql": "720144431e4edacaec4159e8a6df837f",
+      "supabase/migrations/20260604224710_79d29624-0224-4da8-9a2d-18987b8f52f0.sql": "0f52519090c8aa08505080e6c9fb5e91",
+      "supabase/migrations/20260604225624_409bce7f-5796-4292-ace4-7220a2eb06e2.sql": "a46b551a81705e659b924054e56b06ea",
+      "supabase/migrations/20260606191604_6c30d78d-5bad-4ebe-a2a5-e31a0e821f68.sql": "a9be5f36875a84fd93668748edcc05f4",
+      "supabase/migrations/20260606192908_79d48ddf-212f-4077-8abf-b7a7afbb69ea.sql": "943103c6e91b2db91be6b02ca254e9d3",
+      "supabase/migrations/20260610214631_29fc78cc-ecf9-4ff7-ba4b-89a26d127efd.sql": "2d5e0af3826d5974eb426e4978312463",
+      "supabase/migrations/20260613183546_ead40bf3-f431-475f-9537-7139c2246fbb.sql": "50d46dc0366f36baaa6ccf1ff9d0b065",
+      "supabase/migrations/20260804203006_97274744-4eae-4e12-a22b-dc1435f33ecc.sql": "521a36b5112e2bce805867ecc7dc0327",
+      "supabase/migrations/20260807003701_d6c43b04-a090-4a96-a9ab-21f99fbfc021.sql": "d4f21c8b457fe8e89f074ab35e2acc99",
+      "supabase/migrations/20260807004508_68f09172-501e-44bf-b240-3d60cad28a8f.sql": "68144c6c65bd4282200bf9fb7332ac66",
+      "supabase/migrations/20260816061305_a472dc23-4b19-4e3f-bac9-2ed62e4d50c6.sql": "5c964c4020ce450b2705cf192c961efe",
+      "supabase/migrations/20260905185949_be07495d-dd19-40e1-b131-a72868b0f1fe.sql": "298e730d91d6d9ca05d2e492450cf3b0",
+      "supabase/migrations/20260915004842_59445915-84d9-484a-a685-fa6a27c61c32.sql": "303e80455e035c8288a857ade7e9ca30",
+      "supabase/migrations/20260915170010_6b44fe40-d3fa-4d2e-b7ed-2c773061cbee.sql": "cb635c4a51872dee1f17f9389e7dbc78",
+      "supabase/migrations/20260925164451_b366a206-f44a-40a6-8264-eb2d3cb417eb.sql": "f575e072dafeaab8d3c9e685d835851e",
+      "supabase/migrations/20260925210747_68dd32b8-7b76-4d3c-a158-af2ed5a16970.sql": "1fe98c6ece828dfe874a01f0d04183b9",
+      "supabase/migrations/20260925212414_5fcbccdd-2faa-4137-9aa7-fd7cd4d14e70.sql": "614ef7d9ff6c26e49022796edce7cbae",
+      "supabase/migrations/20260926120151_66b03299-bb07-41f1-a4d9-a176f8a0f647.sql": "c04eb36c6e5083a11575e0db7e35e8c9",
+      "supabase/migrations/20260926170806_b93be2eb-8813-4a41-8479-c0e12b34d2ad.sql": "aab6c4cffe7a84542948695a501a55aa",
+      "supabase/migrations/20260926215046_43d4a206-cb70-41f2-92c7-db5a7082ab52.sql": "3c299dd2b2d80134dedbee11a6a60c4d",
+      "supabase/migrations/20261002233947_a58567c6-ed9c-41aa-82c2-b0eac5c390b2.sql": "f9d36be9c65598106f29287a538cec9e",
+      "supabase/migrations/20261002234007_9388390b-9d9f-48c0-8696-3146f5885061.sql": "e6676b42faa60fa1b4d64b18a3488021",
+      "supabase/migrations/20261002234302_832352d3-9a5b-4c5c-9cb1-c5faaf3ec2ec.sql": "0d8371be2f68f693352bcdf6c03d55bf",
+      "supabase/migrations/20261002234325_0683d548-e4b0-41d5-8e75-45cc670bbe7e.sql": "fe69390cbc66ab2fc4b0dc1a132093a4",
+      "supabase/migrations/20261003125240_5c2f2a10-2cb1-432e-9457-2752f8f821af.sql": "7e4235181e58d904fd432e817f4a1daa",
+      "tailwind.config.ts": "75ae7ea760df691e3ced2ab9f7cbf614",
+      "tsconfig.app.json": "9036c95ea413f9a07f9aa5c7650861a6",
+      "tsconfig.json": "bb72695c901d34a52a46196ba258371d",
+      "tsconfig.node.json": "1417fb05378a1d1102f085e60b20db0e",
+      "vite.config.ts": "d8bc6f1e9355d818def103c6d26c5264",
+      "vitest.config.ts": "9285ab80c07d5cd1a71aa20c1687352a"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--background",
+        "raw": "222 47% 11%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "210 40% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--card",
+        "raw": "220 38% 15%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "210 40% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover",
+        "raw": "221 47% 7%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover-border",
+        "raw": "217 33% 18%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary",
+        "raw": "216 84% 35%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary-glow",
+        "raw": "174 75% 48%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-orange",
+        "raw": "25 95% 53%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-navy",
+        "raw": "222 47% 11%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-navy-2",
+        "raw": "217 33% 17%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "218 30% 20%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "210 40% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "218 30% 20%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "215 20% 72%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--accent",
+        "raw": "174 75% 43%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--section",
+        "raw": "221 42% 13%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--destructive",
+        "raw": "0 72% 51%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--destructive-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--border",
+        "raw": "217 27% 25%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--input",
+        "raw": "217 27% 25%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "174 75% 43%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--gradient-primary",
+        "raw": "linear-gradient(135deg, hsl(216 84% 35%), hsl(174 75% 43%))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-background",
+        "raw": "222 47% 11%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-primary",
+        "raw": "174 75% 43%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-primary-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-accent",
+        "raw": "218 30% 20%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-accent-foreground",
+        "raw": "210 40% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-border",
+        "raw": "217 27% 25%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-ring",
+        "raw": "174 75% 43%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--swift-success",
+        "raw": "152 76% 40%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--swift-warning",
+        "raw": "45 100% 51%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--swift-danger",
+        "raw": "0 72% 51%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--swift-info",
+        "raw": "210 100% 52%",
+        "source": "src/index.css"
+      }
+    ],
+    "radius": [
+      {
+        "name": "--radius",
+        "raw": "0.75rem",
+        "source": "src/index.css"
+      }
+    ],
+    "shadow": [
+      {
+        "name": "--shadow-primary",
+        "raw": "0 8px 24px -8px hsl(174 75% 43% / 0.4)",
+        "source": "src/index.css"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "AdminDriverDocuments",
+      "file": "src/components/admin/AdminDriverDocuments",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "IosRouteMap",
+      "file": "src/components/maps/IosRouteMap",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "pickup",
+          "type": "any"
+        },
+        {
+          "name": "dropoff",
+          "type": "any"
+        },
+        {
+          "name": "driver",
+          "type": "any"
+        },
+        {
+          "name": "routePath",
+          "type": "any"
+        },
+        {
+          "name": "routeMode",
+          "type": "enum",
+          "values": [
+            "straight",
+            "directions"
+          ]
+        },
+        {
+          "name": "fitMode",
+          "type": "enum",
+          "values": [
+            "always",
+            "smart"
+          ]
+        },
+        {
+          "name": "showLiveBadge",
+          "type": "boolean"
+        },
+        {
+          "name": "rounded",
+          "type": "boolean"
+        },
+        {
+          "name": "showUserLocation",
+          "type": "boolean"
+        },
+        {
+          "name": "className",
+          "type": "string"
+        },
+        {
+          "name": "fallbackText",
+          "type": "string"
+        },
+        {
+          "name": "onEtaUpdate",
+          "type": "function"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "file": "src/assets/business-delivery-receipt.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/customer-vehicle-1.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-10.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-2.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-3.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-4.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-5.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-6.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-7.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-8.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/customer-vehicle-9.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/driver-greeting-customer.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/driver-ready-to-go.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/drivers-loading-sofa.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/friendly-moving-drivers.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/furniture-delivered-home.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/furniture-store-delivery.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/happy-moving-customers.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-hero-wallpaper.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/independent-pickup-driver.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/moving-day-background.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/office-moving-team.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/planning-a-move.webp.asset.json",
+      "kind": "image",
+      "format": "webp",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/swiftmuv-logo-nl2.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/swiftmuv-logo.png",
+      "kind": "logo",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/swiftmuv-logo.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/vehicles/box-truck.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/vehicles/box-truck.svg",
+      "kind": "image",
+      "format": "svg"
+    },
+    {
+      "file": "src/assets/vehicles/cargo-van.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/vehicles/moving-truck.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/vehicles/other.svg",
+      "kind": "image",
+      "format": "svg"
+    },
+    {
+      "file": "src/assets/vehicles/pickup.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/vehicles/pickup.svg",
+      "kind": "image",
+      "format": "svg"
+    },
+    {
+      "file": "src/assets/vehicles/suv.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/vehicles/suv.svg",
+      "kind": "image",
+      "format": "svg"
+    },
+    {
+      "file": "src/assets/vehicles/van.svg",
+      "kind": "image",
+      "format": "svg"
+    }
+  ]
+}
