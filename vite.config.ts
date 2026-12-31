@@ -22,7 +22,8 @@ const stripCrossorigin = (): Plugin => ({
 // Some WebView builds still refuse to load the external stylesheet (CORS on the
 // local asset origin), which renders the app completely unstyled on device.
 // Inlining the CSS into the HTML removes that failure mode entirely and keeps
-// the result identical on macOS and Windows builds.
+// the result identical on macOS and Windows builds. Keep the CSS assets too:
+// Vite's lazy-import preload lists can still reference them.
 const inlineStyles = (): Plugin => ({
   name: "inline-styles",
   enforce: "post",
@@ -47,8 +48,6 @@ const inlineStyles = (): Plugin => ({
       html = html.replace("</head>", `${styles}\n</head>`);
       file.source = html;
     }
-
-    for (const css of cssFiles) delete bundle[css.fileName];
   },
 });
 
