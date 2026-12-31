@@ -27,20 +27,20 @@ declare global {
 }
 
 /**
- * The Lovable managed key is referrer-restricted to *.lovable.app /
- * *.lovableproject.com, while the project's own key is restricted to the
- * production domain and the Capacitor `https://localhost` origin. Pick the key
- * that matches the current origin first, and keep the other one as a fallback
- * so a referrer rejection never leaves the map blank.
+ * The managed key works on *.lovable.app / *.lovableproject.com, and Lovable
+ * hosting swaps in a working key for it on the published custom domain. Only
+ * the phone shells (localhost / capacitor://) need the project's own key first.
+ * Order matters: Google can reject a key after the loader has succeeded (for
+ * example when billing is off), and then the second key is never tried.
  */
-const isLovableHost = () => {
+const isWebsiteHost = () => {
   if (typeof window === "undefined") return false;
-  const host = window.location.hostname;
-  return host.endsWith(".lovable.app") || host.endsWith(".lovableproject.com");
+  const { protocol, hostname } = window.location;
+  return protocol === "https:" && hostname !== "localhost" && hostname !== "127.0.0.1";
 };
 
 const getCandidateKeys = (): string[] => {
-  const ordered = isLovableHost()
+  const ordered = isWebsiteHost()
     ? [LOVABLE_BROWSER_KEY, LOCAL_BROWSER_KEY]
     : [LOCAL_BROWSER_KEY, LOVABLE_BROWSER_KEY];
   return ordered.filter((k): k is string => Boolean(k));

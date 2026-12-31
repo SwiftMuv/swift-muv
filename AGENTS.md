@@ -16,3 +16,5 @@ Web visitors (not Capacitor native) see the marketing site at / via PublicLayout
 - Android uses the hosted online map (like iPhone) because Play Store builds got no native street tiles.
 - Trip location sharing uses the background-geolocation plugin (root 1.3.x for Capacitor 8; ios-legacy pinned to 1.2.25, the last Capacitor 5-style release) through src/lib/watchPosition.ts. Keep `android.useLegacyBridge` on, send positions with CapacitorHttp while hidden, and never restart a background watch while hidden, because Android halts or refuses each of those from behind another app.
 - Hosted map messages may gain optional fields only, because installed apps and the published map page update separately.
+- No custom domain may be Primary while installed apps load the hosted map from the lovable.app address: the redirect changes the map page origin and those apps reject it.
+- Website hosts load Google Maps with the managed key first (hosting swaps it on custom domains); phone shells use the project key first, because billing rejection arrives after load and skips the fallback.

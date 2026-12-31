@@ -18,4 +18,5 @@
 - [x] New bookings appear on the admin page without pressing Refresh.
 - [x] Admins only view bookings: the Complete and Cancel buttons are removed from the admin page.
 - [x] Admin dashboard summarizes completed moves and platform fees by completion week.
-- [ ] Point swiftmuv.com and www.swiftmuv.com at the app in Porkbun DNS, then set swiftmuv.com as the primary address.
+- [x] Point swiftmuv.com and www.swiftmuv.com at the app in Porkbun DNS; both connected.
+- [ ] Waits on the owner: unset www.swiftmuv.com as primary (its forwarding stops maps in installed phone apps) and publish the website map fix.
