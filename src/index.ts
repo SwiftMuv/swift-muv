@@ -1,4 +1,4 @@
-import "./index.css";
+import "./theme.css";
 
 // Public SwiftMuv design-system surface. App pages and preview-only screens
 // intentionally stay out of this barrel.
