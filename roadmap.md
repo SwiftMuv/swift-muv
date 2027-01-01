@@ -28,6 +28,6 @@
 - [x] Two flyer pictures without words: square from the website driver photo, tall from a new Montreal picture.
 - [x] Make the approved square and tall flyers in French and English, with the original logo.
 - [x] Prepare narrated French and English audio and a soundtrack draft for review.
-- [ ] Create and inspect the approved six narrated videos (four individual flyers and two multi-image videos, French and English) with the Google Play download message; rendering is in progress.
-- [ ] Create and inspect four new flyer versions with the Google Play download message; preserve the originals.
-- [ ] Add the completed batch to the recruitment collection and deliver the files.
+- [x] Create and inspect the approved six narrated videos (four individual flyers and two multi-image videos, French and English) with the Google Play download message.
+- [x] Create and inspect four new flyer versions with the Google Play download message; preserve the originals.
+- [x] Add the completed batch to the recruitment collection and deliver the files.
