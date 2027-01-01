@@ -26,5 +26,6 @@
 - [x] Minimum withdrawal: the owner chose none.
 ## Driver recruitment flyers and video (Montreal, French and English)
 - [x] Two flyer pictures without words: square from the website driver photo, tall from a new Montreal picture.
-- [ ] Waits on the owner: approval of the flyer wording, then make the worded square and tall flyers in French and English.
-- [ ] Waits on the owner: approval of the video plan, then make the 15-second motion graphics video in French and English.
+- [x] Make the approved square and tall flyers in French and English, with the original logo.
+- [x] Prepare narrated French and English audio and a soundtrack draft for review.
+- [ ] Waits on the owner: approve the voice/music previews and extending both videos to 18 seconds (French narration does not fit 15 seconds); then render and inspect both videos.
